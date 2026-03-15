@@ -12,14 +12,44 @@ const ALLOWED_MIME_TYPES = new Set([
   "image/webp",
   "application/pdf",
 ]);
+const MAX_UPLOAD_SIZE = 10 * 1024 * 1024; // 10MB
 
 export async function POST(request: NextRequest) {
   try {
+    const supabase = await createSupabaseServer();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Vui lòng đăng nhập" }, { status: 401 });
+    }
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+
+    if (profile?.role !== "ADMIN") {
+      return NextResponse.json(
+        { success: false, error: "Bạn không có quyền tải tệp" },
+        { status: 403 },
+      );
+    }
+
     const formData = await request.formData();
     const file = formData.get("file");
 
     if (!(file instanceof File)) {
       return NextResponse.json({ success: false, error: "Không tìm thấy tệp tải lên" }, { status: 400 });
+    }
+
+    if (file.size > MAX_UPLOAD_SIZE) {
+      return NextResponse.json(
+        { success: false, error: "Kích thước tệp vượt quá giới hạn 10MB" },
+        { status: 413 },
+      );
     }
 
     if (!ALLOWED_MIME_TYPES.has(file.type)) {

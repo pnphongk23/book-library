@@ -178,6 +178,7 @@ ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE purchases ENABLE ROW LEVEL SECURITY;
 ALTER TABLE reading_progress ENABLE ROW LEVEL SECURITY;
 ALTER TABLE reviews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
 
 -- Profiles: users can read own, admins can read all
 CREATE POLICY "Users can view own profile" ON profiles FOR SELECT USING (auth.uid() = id);
@@ -203,6 +204,11 @@ CREATE POLICY "Users can create purchases" ON purchases FOR INSERT WITH CHECK (a
 
 -- Reading progress: users manage own
 CREATE POLICY "Users manage own progress" ON reading_progress FOR ALL USING (auth.uid() = user_id);
+
+-- Subscriptions: users manage own subscriptions
+CREATE POLICY "Users can view own subscriptions" ON subscriptions FOR SELECT USING (auth.uid() = subscriber_id);
+CREATE POLICY "Users can create own subscriptions" ON subscriptions FOR INSERT WITH CHECK (auth.uid() = subscriber_id);
+CREATE POLICY "Users can delete own subscriptions" ON subscriptions FOR DELETE USING (auth.uid() = subscriber_id);
 
 -- Reviews: public read, users manage own
 CREATE POLICY "Reviews are public" ON reviews FOR SELECT USING (is_visible = true);
