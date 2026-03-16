@@ -1,4 +1,4 @@
-import { getBooks } from "@/server/actions/books.actions";
+import { getPublishedBooks } from "@/server/actions/books.actions";
 import { getAllCategories } from "@/server/actions/categories.actions";
 import SearchBar from "@/components/ui/SearchBar";
 import BookGrid from "@/components/books/BookGrid";
@@ -22,14 +22,13 @@ export default async function BooksPage({ searchParams }: BooksPageProps) {
   const currentPage = Math.max(Number(page || 1), 1);
 
   const [booksResult, categoriesResult] = await Promise.all([
-    getBooks({
+    getPublishedBooks({
       q,
       category,
       format: format as "PDF" | "MARKDOWN" | "MIXED" | undefined,
       premium: premium as "true" | "false" | undefined,
       page: currentPage,
       limit: PAGE_SIZE,
-      isPublished: true,
     }),
     getAllCategories(),
   ]);

@@ -27,7 +27,13 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/");
+      const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl");
+      const redirectTo =
+        callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
+          ? callbackUrl
+          : "/";
+
+      router.push(redirectTo);
       router.refresh();
     });
   };

@@ -1,18 +1,17 @@
 import { redirect } from "next/navigation";
-import { createSupabaseServer } from "@/lib/supabase/server";
-import { getUserReadingProgress } from "@/server/actions/reading-progress.actions";
+import { getReadingHistory } from "@/server/actions/reading-progress.actions";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import { Clock } from "lucide-react";
 import type { UserReadingProgress } from "@/types";
 
 export default async function ReadingHistoryPage() {
-  const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/auth/login");
+  const result = await getReadingHistory();
+  if (!result.success) {
+    redirect("/auth/login");
+  }
 
-  const result = await getUserReadingProgress();
-  const progress = result.success ? result.data : [];
+  const progress: UserReadingProgress[] = result.data;
 
   return (
     <div className="space-y-6">
@@ -31,7 +30,7 @@ export default async function ReadingHistoryPage() {
         </Card>
       ) : (
         <div className="space-y-3">
-          {progress.map((item: UserReadingProgress) => (
+          {progress.map((item) => (
             <Card key={item.id} className="flex items-center gap-4 p-4">
               <div className="flex-1">
                 <h3 className="font-semibold text-gray-100">{item.books?.title ?? "Sách"}</h3>

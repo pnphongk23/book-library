@@ -12,6 +12,7 @@ type UserRow = {
   name: string | null;
   email: string;
   role: UserRole;
+  is_active: boolean;
   created_at: string;
 };
 
@@ -51,7 +52,8 @@ export default async function AdminUsersPage() {
           {
             key: "status",
             header: "Trạng thái",
-            render: (user) => (user.role === "AUTHOR" ? <Badge variant="published">Đang hoạt động</Badge> : <Badge variant="draft">Giới hạn</Badge>),
+            render: (user) =>
+              user.is_active ? <Badge variant="published">Đang hoạt động</Badge> : <Badge variant="draft">Giới hạn</Badge>,
           },
           {
             key: "created_at",
@@ -82,8 +84,8 @@ export default async function AdminUsersPage() {
                   }}
                 >
                   <button className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2 py-1 text-xs text-gray-300 hover:border-violet-400/50">
-                    {user.role === "AUTHOR" ? <ToggleRight className="h-3.5 w-3.5" /> : <ToggleLeft className="h-3.5 w-3.5" />}
-                    {user.role === "AUTHOR" ? "Giảm quyền" : "Kích hoạt"}
+                    {user.is_active ? <ToggleRight className="h-3.5 w-3.5" /> : <ToggleLeft className="h-3.5 w-3.5" />}
+                    {user.is_active ? "Vô hiệu hóa" : "Kích hoạt"}
                   </button>
                 </form>
               </div>

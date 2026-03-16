@@ -148,3 +148,42 @@ export async function getAllCategories(): Promise<ActionResult<Category[]>> {
     return { success: false, error: "Không thể lấy danh sách danh mục" };
   }
 }
+
+export async function getPopularCategories(
+  limit = 8,
+): Promise<ActionResult<Category[]>> {
+  try {
+    const supabase = await createSupabaseServer();
+
+    const { data, error } = await supabase
+      .from("categories")
+      .select("id, name, slug, description, created_at, updated_at, book_categories(book_id)");
+
+    if (error) throw new Error(error.message);
+
+    const sorted = (data ?? [])
+      .map((category) => ({
+        id: category.id,
+        name: category.name,
+        slug: category.slug,
+        description: category.description,
+        created_at: category.created_at,
+        updated_at: category.updated_at,
+        usageCount: Array.isArray(category.book_categories) ? category.book_categories.length : 0,
+      }))
+      .sort((a, b) => b.usageCount - a.usageCount)
+      .slice(0, limit)
+      .map((category) => ({
+        id: category.id,
+        name: category.name,
+        slug: category.slug,
+        description: category.description,
+        created_at: category.created_at,
+        updated_at: category.updated_at,
+      } as Category));
+
+    return { success: true, data: sorted };
+  } catch {
+    return { success: false, error: "Không thể lấy danh mục phổ biến" };
+  }
+}

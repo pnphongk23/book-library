@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAuthorPublicProfile, getAuthorBooks } from "@/server/actions/authors.actions";
+import { getAuthorProfile, getAuthorBooks } from "@/server/actions/authors.actions";
 import { checkSubscription } from "@/server/actions/subscriptions.actions";
 import BookGrid from "@/components/books/BookGrid";
 import SubscribeButton from "@/components/author/SubscribeButton";
 import Card from "@/components/ui/Card";
-import type { AuthorPublicProfile, BookListItem } from "@/types";
 
 type AuthorPageProps = {
   params: Promise<{ authorId: string }>;
@@ -15,15 +14,15 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
   const { authorId } = await params;
 
   const [authorResult, booksResult, subResult] = await Promise.all([
-    getAuthorPublicProfile(authorId),
+    getAuthorProfile(authorId),
     getAuthorBooks(authorId),
     checkSubscription(authorId),
   ]);
 
-  if (!authorResult.success || !authorResult.data) notFound();
+  if (!authorResult.success) notFound();
 
-  const author: AuthorPublicProfile = authorResult.data;
-  const books: BookListItem[] = booksResult.success ? booksResult.data : [];
+  const author = authorResult.data;
+  const books = booksResult.success ? booksResult.data : [];
   const subscribed = subResult.success ? subResult.data.subscribed : false;
 
   return (

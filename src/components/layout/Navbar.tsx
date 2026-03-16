@@ -15,7 +15,7 @@ type NavbarProps = {
 const links = [
   { href: "/", label: "Trang chủ" },
   { href: "/books", label: "Sách" },
-  { href: "/authors/featured", label: "Tác giả" },
+  { href: "/author/dashboard", label: "Tác giả" },
 ];
 
 export function Navbar({ user }: NavbarProps) {

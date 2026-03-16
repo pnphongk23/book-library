@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Plus, Edit, Trash2 } from "lucide-react";
-import { getBookById } from "@/server/actions/books.actions";
-import { getChaptersByBookId, deleteChapter } from "@/server/actions/chapters.actions";
+import { getBookWithChaptersList, deleteChapter } from "@/server/actions/chapters.actions";
 import Button from "@/components/ui/Button";
 import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
@@ -10,30 +9,16 @@ type BookChaptersPageProps = {
   params: Promise<{ bookId: string }>;
 };
 
-type ChapterRow = {
-  id: string;
-  title: string;
-  slug: string;
-  chapter_order: number;
-  is_published: boolean;
-  is_free_preview: boolean;
-  is_premium: boolean;
-};
-
 export default async function BookChaptersPage({ params }: BookChaptersPageProps) {
   const { bookId } = await params;
 
-  const [bookResult, chaptersResult] = await Promise.all([
-    getBookById(bookId),
-    getChaptersByBookId(bookId),
-  ]);
+  const result = await getBookWithChaptersList(bookId);
 
-  if (!bookResult.success || !bookResult.data) {
-    return <Card className="p-4">Không tìm thấy sách.</Card>;
+  if (!result.success) {
+    return <Card className="p-4">{result.error}</Card>;
   }
 
-  const book = bookResult.data;
-  const rows = (chaptersResult.success ? chaptersResult.data : []) as ChapterRow[];
+  const { book, chapters } = result.data;
 
   return (
     <div className="space-y-6">
@@ -48,10 +33,10 @@ export default async function BookChaptersPage({ params }: BookChaptersPageProps
       </div>
 
       <div className="space-y-3">
-        {rows.length === 0 ? (
+        {chapters.length === 0 ? (
           <Card className="p-4 text-gray-300">Chưa có chương nào.</Card>
         ) : (
-          rows.map((chapter: ChapterRow) => (
+          chapters.map((chapter) => (
             <Card key={chapter.id} className="p-4">
               <div className="flex items-start justify-between gap-4">
                 <div>

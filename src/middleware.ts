@@ -2,6 +2,11 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(req: NextRequest) {
+  const { pathname, search } = req.nextUrl;
+  if (!pathname.startsWith("/admin")) {
+    return NextResponse.next({ request: req });
+  }
+
   let supabaseResponse = NextResponse.next({ request: req });
 
   const supabase = createServerClient(
@@ -23,24 +28,16 @@ export async function middleware(req: NextRequest) {
     },
   );
 
-  // Refresh session — must be called before any auth check
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { pathname } = req.nextUrl;
-  const isAdminRoute = pathname.startsWith("/admin");
-
-  if (!isAdminRoute) return supabaseResponse;
-
-  // Not logged in → redirect to login
   if (!user) {
     const loginUrl = new URL("/auth/login", req.url);
-    loginUrl.searchParams.set("callbackUrl", pathname);
+    loginUrl.searchParams.set("callbackUrl", `${pathname}${search}`);
     return NextResponse.redirect(loginUrl);
   }
 
-  // Check ADMIN role
   const { data: profile } = await supabase
     .from("profiles")
     .select("role")
@@ -55,7 +52,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  matcher: ["/admin/:path*"],
 };

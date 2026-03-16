@@ -5,7 +5,14 @@ import { z } from "zod";
 
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { slugify } from "@/lib/utils";
-import type { ActionResult, BookFilters, FeaturedBook, PaginationResult } from "@/types";
+import type {
+  ActionResult,
+  BookDetail,
+  BookFilters,
+  BookListItem,
+  FeaturedBook,
+  PaginationResult,
+} from "@/types";
 import type { Book } from "@/types/database.types";
 
 const createBookSchema = z.object({
@@ -80,12 +87,11 @@ export async function createBook(
         pdf_file_url: parsed.data.pdfFileUrl ?? null,
         published_at: parsed.data.publishedAt ?? null,
       })
-      .select("id")
+      .select("id, slug")
       .single();
 
     if (error) throw new Error(error.message);
 
-    // Link categories
     if (parsed.data.categoryIds?.length && book) {
       await supabase.from("book_categories").insert(
         parsed.data.categoryIds.map((categoryId) => ({
@@ -96,6 +102,8 @@ export async function createBook(
     }
 
     revalidatePath("/admin/books");
+    revalidatePath("/books");
+    revalidatePath(`/books/${book.slug}`);
     revalidatePath("/");
 
     return {
@@ -127,6 +135,16 @@ export async function updateBook(
     const supabase = await createSupabaseServer();
     const data = parsed.data;
 
+    const { data: currentBook, error: currentBookError } = await supabase
+      .from("books")
+      .select("slug")
+      .eq("id", bookId)
+      .single();
+
+    if (currentBookError || !currentBook) {
+      return { success: false, error: "Không tìm thấy sách" };
+    }
+
     const updatePayload: Record<string, unknown> = {
       updated_at: new Date().toISOString(),
     };
@@ -143,11 +161,18 @@ export async function updateBook(
     if (data.pdfFileUrl !== undefined) updatePayload.pdf_file_url = data.pdfFileUrl;
     if (data.authorId !== undefined) updatePayload.author_id = data.authorId;
 
-    const { error } = await supabase.from("books").update(updatePayload).eq("id", bookId);
+    const { data: updatedBook, error } = await supabase
+      .from("books")
+      .update(updatePayload)
+      .eq("id", bookId)
+      .select("id, slug")
+      .single();
 
     if (error) throw new Error(error.message);
+    if (!updatedBook) {
+      return { success: false, error: "Không thể cập nhật sách" };
+    }
 
-    // Update categories
     if (data.categoryIds) {
       await supabase.from("book_categories").delete().eq("book_id", bookId);
       if (data.categoryIds.length > 0) {
@@ -161,7 +186,9 @@ export async function updateBook(
     }
 
     revalidatePath("/admin/books");
-    revalidatePath(`/books/${bookId}`);
+    revalidatePath("/books");
+    revalidatePath(`/books/${currentBook.slug}`);
+    revalidatePath(`/books/${updatedBook.slug}`);
     revalidatePath("/");
 
     return {
@@ -180,11 +207,23 @@ export async function deleteBook(bookId: string): Promise<ActionResult<{ id: str
 
   try {
     const supabase = await createSupabaseServer();
+    const { data: book, error: bookError } = await supabase
+      .from("books")
+      .select("id, slug")
+      .eq("id", bookId)
+      .single();
+
+    if (bookError || !book) {
+      return { success: false, error: "Không tìm thấy sách" };
+    }
+
     const { error } = await supabase.from("books").delete().eq("id", bookId);
 
     if (error) throw new Error(error.message);
 
     revalidatePath("/admin/books");
+    revalidatePath("/books");
+    revalidatePath(`/books/${book.slug}`);
     revalidatePath("/");
 
     return {
@@ -248,33 +287,132 @@ export async function getBooks(
   }
 }
 
-export async function getBookBySlug(slug: string) {
+export async function getPublishedBooks(
+  filters: BookFilters = {},
+): Promise<ActionResult<PaginationResult<BookListItem>>> {
+  const page = Math.max(1, filters.page ?? 1);
+  const limit = Math.max(1, Math.min(50, filters.limit ?? 12));
+  const from = (page - 1) * limit;
+  const to = from + limit - 1;
+
   try {
     const supabase = await createSupabaseServer();
 
-    const { data: book, error } = await supabase
-      .from("books")
-      .select(
-        `*, author_profiles!inner(*, profiles!inner(*)),
-         chapters(id, slug, title, chapter_order, is_free_preview, is_premium, is_published),
-         book_categories(categories(*)),
-         reviews(id, rating, content, title, user_id, profiles:user_id(name, email))`,
-      )
-      .eq("slug", slug)
-      .order("chapter_order", { referencedTable: "chapters", ascending: true })
-      .single();
+    let categoryId: string | null = null;
+    if (filters.category) {
+      const { data: category } = await supabase
+        .from("categories")
+        .select("id")
+        .eq("slug", filters.category)
+        .maybeSingle();
 
-    if (error || !book) {
-      return { success: false, error: "Không tìm thấy sách" } as const;
+      if (!category) {
+        return {
+          success: true,
+          data: { data: [], total: 0, page, limit, totalPages: 0 },
+        };
+      }
+      categoryId = category.id;
     }
 
-    return { success: true, data: book } as const;
+    let query = supabase
+      .from("books")
+      .select(
+        `id, title, slug, cover_image_url, description, is_premium, book_price_cents,
+         author_profiles(pen_name),
+         book_categories(categories(name, slug)),
+         reviews(rating)`,
+        { count: "exact" },
+      )
+      .eq("is_published", true)
+      .order("created_at", { ascending: false })
+      .range(from, to);
+
+    if (filters.q) {
+      query = query.or(`title.ilike.%${filters.q}%,description.ilike.%${filters.q}%`);
+    }
+    if (filters.format) query = query.eq("format_type", filters.format);
+    if (filters.premium === "true") query = query.eq("is_premium", true);
+    if (filters.premium === "false") query = query.eq("is_premium", false);
+    if (categoryId) query = query.eq("book_categories.category_id", categoryId);
+
+    const { data, count, error } = await query;
+    if (error) throw new Error(error.message);
+
+    const mapped = (data ?? []).map((item) => {
+      const rawReviews = (item as { reviews?: Array<{ rating: number }> }).reviews ?? [];
+      const reviewCount = rawReviews.length;
+      const avgRating =
+        reviewCount > 0
+          ? rawReviews.reduce((sum, review) => sum + review.rating, 0) / reviewCount
+          : null;
+
+      return {
+        id: item.id,
+        title: item.title,
+        slug: item.slug,
+        cover_image_url: item.cover_image_url,
+        description: item.description,
+        is_premium: item.is_premium,
+        book_price_cents: item.book_price_cents,
+        author_profiles: item.author_profiles,
+        book_categories: item.book_categories,
+        avg_rating: avgRating,
+        review_count: reviewCount,
+      };
+    });
+
+    return {
+      success: true,
+      data: {
+        data: mapped as unknown as BookListItem[],
+        total: count ?? 0,
+        page,
+        limit,
+        totalPages: Math.ceil((count ?? 0) / limit),
+      },
+    };
   } catch {
-    return { success: false, error: "Không thể lấy thông tin sách" } as const;
+    return { success: false, error: "Không thể lấy danh sách sách đã xuất bản" };
   }
 }
 
-export async function getBookById(bookId: string) {
+export async function getBookDetailBySlug(
+  slug: string,
+): Promise<ActionResult<BookDetail>> {
+  try {
+    const supabase = await createSupabaseServer();
+
+    const { data, error } = await supabase
+      .from("books")
+      .select(
+        `id, title, slug, description, cover_image_url, format_type, premium_mode,
+         is_published, is_premium, book_price_cents, published_at, created_at,
+         author_profiles(id, pen_name, bio, avatar_url, user_id),
+         book_categories(categories(name, slug)),
+         chapters(id, title, slug, chapter_order, is_published, is_premium, is_free_preview),
+         reviews(id, rating, title, content, created_at, profiles(name, avatar_url))`,
+      )
+      .eq("slug", slug)
+      .eq("is_published", true)
+      .order("chapter_order", { referencedTable: "chapters", ascending: true })
+      .single();
+
+    if (error || !data) {
+      return { success: false, error: "Không tìm thấy sách" };
+    }
+
+    return { success: true, data: data as unknown as BookDetail };
+  } catch {
+    return { success: false, error: "Không thể lấy thông tin sách" };
+  }
+}
+
+export async function getBookBySlug(slug: string): Promise<ActionResult<BookDetail>> {
+  return getBookDetailBySlug(slug);
+}
+
+export async function getBookById(bookId: string): Promise<ActionResult<Book>> {
   try {
     const supabase = await createSupabaseServer();
 
@@ -285,12 +423,12 @@ export async function getBookById(bookId: string) {
       .single();
 
     if (error || !book) {
-      return { success: false, error: "Không tìm thấy sách" } as const;
+      return { success: false, error: "Không tìm thấy sách" };
     }
 
-    return { success: true, data: book } as const;
+    return { success: true, data: book };
   } catch {
-    return { success: false, error: "Không thể lấy thông tin sách" } as const;
+    return { success: false, error: "Không thể lấy thông tin sách" };
   }
 }
 
@@ -314,4 +452,3 @@ export async function getFeaturedBooks(
     return { success: false, error: "Không thể lấy danh sách sách nổi bật" };
   }
 }
-

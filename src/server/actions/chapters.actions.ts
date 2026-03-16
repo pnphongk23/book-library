@@ -5,8 +5,14 @@ import { z } from "zod";
 
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { slugify } from "@/lib/utils";
-import type { ActionResult } from "@/types";
-import type { Chapter } from "@/types/database.types";
+import type { ActionResult, ChapterContent, ChapterListItem } from "@/types";
+import type { Book, Chapter } from "@/types/database.types";
+
+async function getBookSlugById(bookId: string): Promise<string | null> {
+  const supabase = await createSupabaseServer();
+  const { data } = await supabase.from("books").select("slug").eq("id", bookId).maybeSingle();
+  return data?.slug ?? null;
+}
 
 const createChapterSchema = z.object({
   title: z.string().min(2, "Tiêu đề chương phải có ít nhất 2 ký tự"),
@@ -79,7 +85,9 @@ export async function createChapter(
     if (error) throw new Error(error.message);
 
     revalidatePath("/admin/books");
-    revalidatePath(`/books/${bookId}`);
+    const bookSlug = await getBookSlugById(bookId);
+    if (bookSlug) revalidatePath(`/books/${bookSlug}`);
+    revalidatePath("/books");
 
     return {
       success: true,
@@ -135,7 +143,9 @@ export async function updateChapter(
     if (error) throw new Error(error.message);
 
     revalidatePath("/admin/books");
-    revalidatePath(`/books/${chapter.book_id}`);
+    const bookSlug = await getBookSlugById(chapter.book_id);
+    if (bookSlug) revalidatePath(`/books/${bookSlug}`);
+    revalidatePath("/books");
 
     return {
       success: true,
@@ -156,7 +166,6 @@ export async function deleteChapter(
   try {
     const supabase = await createSupabaseServer();
 
-    // Get book_id before deleting for revalidation
     const { data: chapter } = await supabase
       .from("chapters")
       .select("id, book_id")
@@ -170,7 +179,9 @@ export async function deleteChapter(
     if (error) throw new Error(error.message);
 
     revalidatePath("/admin/books");
-    revalidatePath(`/books/${chapter.book_id}`);
+    const bookSlug = await getBookSlugById(chapter.book_id);
+    if (bookSlug) revalidatePath(`/books/${bookSlug}`);
+    revalidatePath("/books");
 
     return {
       success: true,
@@ -202,29 +213,80 @@ export async function getChaptersByBookId(
   }
 }
 
-export async function getChapterBySlug(bookSlug: string, chapterSlug: string) {
+export async function getBookWithChaptersList(
+  bookId: string,
+): Promise<ActionResult<{ book: Book; chapters: ChapterListItem[] }>> {
+  try {
+    const supabase = await createSupabaseServer();
+
+    const [bookRes, chaptersRes] = await Promise.all([
+      supabase.from("books").select("*").eq("id", bookId).single(),
+      supabase
+        .from("chapters")
+        .select("id, title, slug, chapter_order, is_published, is_premium, is_free_preview")
+        .eq("book_id", bookId)
+        .order("chapter_order", { ascending: true }),
+    ]);
+
+    if (bookRes.error || !bookRes.data) {
+      return { success: false, error: "Không tìm thấy sách" };
+    }
+    if (chaptersRes.error) {
+      return { success: false, error: "Không thể lấy danh sách chương" };
+    }
+
+    return {
+      success: true,
+      data: {
+        book: bookRes.data,
+        chapters: (chaptersRes.data ?? []) as ChapterListItem[],
+      },
+    };
+  } catch {
+    return { success: false, error: "Không thể lấy thông tin sách và chương" };
+  }
+}
+
+export async function getChapterForReading(
+  bookSlug: string,
+  chapterSlug: string,
+): Promise<ActionResult<ChapterContent>> {
   try {
     const supabase = await createSupabaseServer();
 
     const { data: chapter, error } = await supabase
       .from("chapters")
-      .select(`*, books!inner(id, title, slug, is_premium)`)
+      .select(
+        `id, title, slug, chapter_order, is_published, is_premium, is_free_preview,
+         content_markdown, pdf_file_url,
+         books!inner(id, title, slug, author_id, is_premium, premium_mode)`,
+      )
       .eq("slug", chapterSlug)
       .eq("books.slug", bookSlug)
       .eq("is_published", true)
       .single();
 
     if (error || !chapter) {
-      return { success: false, error: "Không tìm thấy chương" } as const;
+      return { success: false, error: "Không tìm thấy chương" };
     }
 
-    return { success: true, data: chapter } as const;
+    return { success: true, data: chapter as unknown as ChapterContent };
   } catch {
-    return { success: false, error: "Không thể lấy thông tin chương" } as const;
+    return { success: false, error: "Không thể lấy thông tin chương" };
   }
 }
 
-export async function getChapterById(chapterId: string, bookId: string) {
+export async function getChapterBySlug(
+  bookSlug: string,
+  chapterSlug: string,
+): Promise<ActionResult<ChapterContent>> {
+  return getChapterForReading(bookSlug, chapterSlug);
+}
+
+export async function getChapterById(
+  bookId: string,
+  chapterId: string,
+): Promise<ActionResult<Chapter>> {
   try {
     const supabase = await createSupabaseServer();
 
@@ -236,11 +298,11 @@ export async function getChapterById(chapterId: string, bookId: string) {
       .single();
 
     if (error || !chapter) {
-      return { success: false, error: "Không tìm thấy chương" } as const;
+      return { success: false, error: "Không tìm thấy chương" };
     }
 
-    return { success: true, data: chapter } as const;
+    return { success: true, data: chapter };
   } catch {
-    return { success: false, error: "Không thể lấy thông tin chương" } as const;
+    return { success: false, error: "Không thể lấy thông tin chương" };
   }
 }

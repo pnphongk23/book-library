@@ -1,17 +1,17 @@
 import Link from "next/link";
 import { getFeaturedBooks } from "@/server/actions/books.actions";
-import { getAllCategories } from "@/server/actions/categories.actions";
+import { getPopularCategories } from "@/server/actions/categories.actions";
 import BookGrid from "@/components/books/BookGrid";
 import Button from "@/components/ui/Button";
 
 export default async function HomePage() {
   const [booksResult, categoriesResult] = await Promise.all([
     getFeaturedBooks(8),
-    getAllCategories(),
+    getPopularCategories(8),
   ]);
 
   const featuredBooks = booksResult.success ? booksResult.data : [];
-  const categories = categoriesResult.success ? categoriesResult.data.slice(0, 8) : [];
+  const categories = categoriesResult.success ? categoriesResult.data : [];
 
   return (
     <div className="space-y-16">
@@ -45,7 +45,7 @@ export default async function HomePage() {
               className="rounded-2xl border border-white/10 bg-gray-900/50 p-5 backdrop-blur-xl transition hover:border-violet-400/50 hover:shadow-[0_0_30px_rgba(139,92,246,0.25)]"
             >
               <h3 className="font-semibold text-gray-100">{category.name}</h3>
-              <p className="mt-1 text-sm text-gray-400 line-clamp-2">{category.description || "Khám phá bộ sưu tập sách hấp dẫn."}</p>
+              <p className="mt-1 line-clamp-2 text-sm text-gray-400">{category.description || "Khám phá bộ sưu tập sách hấp dẫn."}</p>
             </Link>
           ))}
         </div>

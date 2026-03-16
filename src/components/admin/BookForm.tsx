@@ -56,19 +56,22 @@ export function BookForm({ initialValues }: BookFormProps) {
           description,
           formatType,
           premiumMode,
-          isPublished: initialValues?.isPublished ?? false,
           isPremium,
           bookPriceCents: isPremium ? Number(bookPriceCents || 0) : undefined,
           coverImageUrl: coverImageUrl || undefined,
         };
 
         if (initialValues?.id) {
-          const result = await updateBook(initialValues.id, commonPayload);
+          const result = await updateBook(initialValues.id, {
+            ...commonPayload,
+            isPublished: initialValues.isPublished,
+          });
           setMessage(result.success ? "Cập nhật sách thành công." : result.error);
         } else {
           const result = await createBook({
             authorId,
             ...commonPayload,
+            isPublished: false,
           });
           setMessage(result.success ? "Tạo sách mới thành công." : result.error);
         }

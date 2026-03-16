@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { createSupabaseServer } from "@/lib/supabase/server";
 import { getUserProfile } from "@/server/actions/users.actions";
 import { getUserPurchases } from "@/server/actions/purchases.actions";
 import { getUserReadingProgress } from "@/server/actions/reading-progress.actions";
@@ -9,23 +8,19 @@ import { User, Book, Clock } from "lucide-react";
 import type { UserPurchase, UserReadingProgress } from "@/types";
 
 export default async function ProfilePage() {
-  const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/auth/login");
-
   const [profileResult, purchasesResult, progressResult] = await Promise.all([
     getUserProfile(),
     getUserPurchases(),
     getUserReadingProgress(),
   ]);
 
-  if (!profileResult.success) {
-    return <div className="text-center text-red-400">Lỗi: {profileResult.error}</div>;
+  if (!profileResult.success || !purchasesResult.success || !progressResult.success) {
+    redirect("/auth/login");
   }
 
   const profile = profileResult.data;
-  const purchases = purchasesResult.success ? purchasesResult.data : [];
-  const progress = progressResult.success ? progressResult.data : [];
+  const purchases: UserPurchase[] = purchasesResult.data;
+  const progress: UserReadingProgress[] = progressResult.data;
 
   return (
     <div className="space-y-8">
@@ -57,10 +52,10 @@ export default async function ProfilePage() {
             <p className="text-gray-400">Chưa mua sách nào.</p>
           ) : (
             <ul className="space-y-2">
-              {purchases.slice(0, 5).map((p: UserPurchase) => (
-                <li key={p.id} className="flex items-center justify-between text-sm">
-                  <span className="text-gray-200">{p.books?.title ?? "Sách"}</span>
-                  <span className="text-gray-500">{new Date(p.created_at).toLocaleDateString("vi-VN")}</span>
+              {purchases.slice(0, 5).map((purchase) => (
+                <li key={purchase.id} className="flex items-center justify-between text-sm">
+                  <span className="text-gray-200">{purchase.books?.title ?? "Sách"}</span>
+                  <span className="text-gray-500">{new Date(purchase.created_at).toLocaleDateString("vi-VN")}</span>
                 </li>
               ))}
             </ul>
@@ -81,10 +76,10 @@ export default async function ProfilePage() {
             <p className="text-gray-400">Chưa có lịch sử đọc.</p>
           ) : (
             <ul className="space-y-2">
-              {progress.slice(0, 5).map((p: UserReadingProgress) => (
-                <li key={p.id} className="flex items-center justify-between text-sm">
-                  <span className="text-gray-200">{p.books?.title ?? "Sách"}</span>
-                  <span className="text-gray-500">{p.percent}%</span>
+              {progress.slice(0, 5).map((item) => (
+                <li key={item.id} className="flex items-center justify-between text-sm">
+                  <span className="text-gray-200">{item.books?.title ?? "Sách"}</span>
+                  <span className="text-gray-500">{item.percent}%</span>
                 </li>
               ))}
             </ul>

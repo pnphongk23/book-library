@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createSupabaseServer } from "@/lib/supabase/server";
-import { getChapterBySlug } from "@/server/actions/chapters.actions";
+import { getChapterForReading } from "@/server/actions/chapters.actions";
+import { getUserProfile } from "@/server/actions/users.actions";
 import { checkChapterAccess } from "@/lib/premium-access";
 import MarkdownRenderer from "@/components/reader/MarkdownRenderer";
 import PdfReader from "@/components/reader/PdfReader";
 import PremiumPaywall from "@/components/premium/PremiumPaywall";
-import type { ChapterContent } from "@/types";
 import Card from "@/components/ui/Card";
 
 type ReaderPageProps = {
@@ -15,18 +14,15 @@ type ReaderPageProps = {
 
 export default async function ReaderPage({ params }: ReaderPageProps) {
   const { bookSlug, chapterSlug } = await params;
-  const supabase = await createSupabaseServer();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const result = await getChapterForReading(bookSlug, chapterSlug);
 
-  const result = await getChapterBySlug(bookSlug, chapterSlug);
+  if (!result.success) notFound();
 
-  if (!result.success || !result.data) notFound();
-
-  const chapter = result.data as ChapterContent;
-  const access = await checkChapterAccess(user?.id ?? null, chapter.id);
+  const chapter = result.data;
+  const profileResult = await getUserProfile();
+  const userId = profileResult.success ? profileResult.data.id : null;
+  const access = await checkChapterAccess(userId, chapter.id);
   const book = chapter.books;
 
   return (
@@ -43,7 +39,7 @@ export default async function ReaderPage({ params }: ReaderPageProps) {
           reason={access.reason || "Bạn chưa có quyền đọc chương này."}
           bookId={book.id}
           chapterId={chapter.id}
-          isLoggedIn={Boolean(user)}
+          isLoggedIn={Boolean(userId)}
         />
       ) : chapter.content_markdown ? (
         <Card className="p-6">

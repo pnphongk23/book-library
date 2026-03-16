@@ -27,6 +27,7 @@ export default async function EditBookPage({ params }: EditBookPageProps) {
           premiumMode: book.premium_mode,
           bookPriceCents: book.book_price_cents ?? 0,
           coverImageUrl: book.cover_image_url ?? "",
+          isPublished: book.is_published,
         }}
       />
     </div>

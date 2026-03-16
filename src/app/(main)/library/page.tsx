@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createSupabaseServer } from "@/lib/supabase/server";
 import { getUserPurchases } from "@/server/actions/purchases.actions";
 import { getUserReadingProgress } from "@/server/actions/reading-progress.actions";
 import Card from "@/components/ui/Card";
@@ -10,20 +8,17 @@ import type { UserPurchase, UserReadingProgress } from "@/types";
 import { formatDate, formatPrice } from "@/lib/utils";
 
 export default async function LibraryPage() {
-  const supabase = await createSupabaseServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) redirect("/auth/login");
-
   const [purchasesResult, progressResult] = await Promise.all([
     getUserPurchases(),
     getUserReadingProgress(),
   ]);
 
-  const purchases: UserPurchase[] = purchasesResult.success ? purchasesResult.data : [];
-  const progresses: UserReadingProgress[] = progressResult.success ? progressResult.data : [];
+  if (!purchasesResult.success || !progressResult.success) {
+    redirect("/auth/login");
+  }
+
+  const purchases: UserPurchase[] = purchasesResult.data;
+  const progresses: UserReadingProgress[] = progressResult.data;
 
   return (
     <div className="space-y-8">

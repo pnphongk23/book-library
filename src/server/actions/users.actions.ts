@@ -130,7 +130,7 @@ export async function updateUserRole(
 
 export async function toggleUserActive(
   userId: string,
-): Promise<ActionResult<{ id: string; role: Role }>> {
+): Promise<ActionResult<{ id: string; is_active: boolean }>> {
   const permissionError = await ensureAdmin();
   if (permissionError) return permissionError;
 
@@ -143,7 +143,7 @@ export async function toggleUserActive(
 
     const { data: user, error: fetchError } = await supabase
       .from("profiles")
-      .select("id, role")
+      .select("id, role, is_active")
       .eq("id", userId)
       .single();
 
@@ -155,13 +155,13 @@ export async function toggleUserActive(
       return { success: false, error: "Không thể vô hiệu hóa tài khoản ADMIN" };
     }
 
-    const nextRole: Role = user.role === "AUTHOR" ? "READER" : "AUTHOR";
+    const nextIsActive = !user.is_active;
 
     const { data: updated, error } = await supabase
       .from("profiles")
-      .update({ role: nextRole, updated_at: new Date().toISOString() })
+      .update({ is_active: nextIsActive, updated_at: new Date().toISOString() })
       .eq("id", user.id)
-      .select("id, role")
+      .select("id, is_active")
       .single();
 
     if (error) throw new Error(error.message);
@@ -170,11 +170,8 @@ export async function toggleUserActive(
 
     return {
       success: true,
-      data: { id: updated.id, role: updated.role as Role },
-      message:
-        nextRole === "AUTHOR"
-          ? "Đã kích hoạt người dùng (vai trò AUTHOR)"
-          : "Đã vô hiệu hóa người dùng (chuyển về READER)",
+      data: { id: updated.id, is_active: updated.is_active },
+      message: updated.is_active ? "Đã kích hoạt người dùng" : "Đã vô hiệu hóa người dùng",
     };
   } catch {
     return { success: false, error: "Không thể thay đổi trạng thái người dùng" };

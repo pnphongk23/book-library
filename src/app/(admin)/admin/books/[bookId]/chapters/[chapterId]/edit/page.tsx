@@ -8,9 +8,9 @@ type EditChapterPageProps = {
 
 export default async function EditChapterPage({ params }: EditChapterPageProps) {
   const { bookId, chapterId } = await params;
-  const result = await getChapterById(chapterId, bookId);
+  const result = await getChapterById(bookId, chapterId);
 
-  if (!result.success || !result.data) notFound();
+  if (!result.success) notFound();
 
   const chapter = result.data;
 

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Textarea from "@/components/ui/Textarea";
-import { registerAuthor } from "@/server/actions/authors.actions";
+import { createAuthorProfile } from "@/server/actions/authors.actions";
 
 export default function AuthorRegisterForm() {
   const router = useRouter();
@@ -27,7 +27,7 @@ export default function AuthorRegisterForm() {
       return;
     }
 
-    const result = await registerAuthor({ pen_name: penName, bio: bio || null });
+    const result = await createAuthorProfile({ pen_name: penName, bio: bio || null });
 
     if (!result.success) {
       setError(result.error ?? "Có lỗi xảy ra");

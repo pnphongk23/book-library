@@ -1,21 +1,13 @@
 import { redirect } from "next/navigation";
-import { createSupabaseServer } from "@/lib/supabase/server";
+import { getAuthorOwnProfile } from "@/server/actions/authors.actions";
 import Card from "@/components/ui/Card";
 import AuthorRegisterForm from "@/components/author/AuthorRegisterForm";
 
 export default async function AuthorRegisterPage() {
-  const supabase = await createSupabaseServer();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/auth/login");
-
-  // Check if already an author
-  const { data: existing } = await supabase
-    .from("author_profiles")
-    .select("id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (existing) redirect("/author/dashboard");
+  const ownProfileResult = await getAuthorOwnProfile();
+  if (ownProfileResult.success) {
+    redirect("/author/dashboard");
+  }
 
   return (
     <div className="mx-auto max-w-lg space-y-6">

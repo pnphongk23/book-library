@@ -1,12 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getBookBySlug } from "@/server/actions/books.actions";
+import { getBookDetailBySlug } from "@/server/actions/books.actions";
 import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
-import ReviewList from "@/components/reviews/ReviewList";
-import ReviewForm from "@/components/reviews/ReviewForm";
-import type { BookDetail, ChapterListItem, ReviewItem } from "@/types";
+import ReviewList from "@/components/books/ReviewList";
+import ReviewForm from "@/components/books/ReviewForm";
 import { formatDate, formatPrice } from "@/lib/utils";
 
 type BookDetailPageProps = {
@@ -15,13 +14,13 @@ type BookDetailPageProps = {
 
 export default async function BookDetailPage({ params }: BookDetailPageProps) {
   const { slug } = await params;
-  const result = await getBookBySlug(slug);
+  const result = await getBookDetailBySlug(slug);
 
-  if (!result.success || !result.data) notFound();
+  if (!result.success) notFound();
 
-  const book = result.data as BookDetail;
-  const chapters = (book.chapters ?? []).filter((c: ChapterListItem) => c.is_published);
-  const reviews = (book.reviews ?? []) as ReviewItem[];
+  const book = result.data;
+  const chapters = (book.chapters ?? []).filter((chapter) => chapter.is_published);
+  const reviews = book.reviews ?? [];
   const author = book.author_profiles;
 
   return (
@@ -65,7 +64,7 @@ export default async function BookDetailPage({ params }: BookDetailPageProps) {
       <section>
         <h2 className="mb-4 text-2xl font-semibold">Danh sách chương</h2>
         <div className="space-y-3">
-          {chapters.map((chapter: ChapterListItem) => (
+          {chapters.map((chapter) => (
             <Link
               key={chapter.id}
               href={`/read/${book.slug}/${chapter.slug}`}
