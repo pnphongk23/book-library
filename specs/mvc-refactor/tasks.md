@@ -14,9 +14,9 @@
 
 **Purpose**: Thêm composite types mới vào `types/index.ts` — prerequisite cho tất cả actions
 
-- [ ] T001 [P] Thêm composite types (FeaturedBook, BookListItem, BookDetail, ChapterListItem, ChapterContent) vào `src/types/index.ts`
-- [ ] T002 [P] Thêm composite types (ReviewItem, AuthorPublicProfile, AuthorDashboardStats) vào `src/types/index.ts`
-- [ ] T003 [P] Thêm composite types (UserPurchase, UserReadingProgress, AdminDashboardStats) vào `src/types/index.ts`
+- [x] T001 [P] Thêm composite types (FeaturedBook, BookListItem, BookDetail, ChapterListItem, ChapterContent) vào `src/types/index.ts`
+- [x] T002 [P] Thêm composite types (ReviewItem, AuthorPublicProfile, AuthorDashboardStats) vào `src/types/index.ts`
+- [x] T003 [P] Thêm composite types (UserPurchase, UserReadingProgress, AdminDashboardStats) vào `src/types/index.ts`
 
 **Checkpoint**: Types ready — tất cả server actions có thể reference typed return values
 
@@ -30,13 +30,13 @@
 
 ### New Action Files
 
-- [ ] T004 [P] [R] Tạo `src/server/actions/admin.actions.ts` với `getDashboardStats()` → `ActionResult<AdminDashboardStats>`
-- [ ] T005 [P] [R] Tạo `src/server/actions/purchases.actions.ts` với `getUserPurchases()` → `ActionResult<UserPurchase[]>`
-- [ ] T006 [P] [R] Tạo `src/server/actions/reading-progress.actions.ts` với `getUserReadingProgress()` → `ActionResult<UserReadingProgress[]>`
+- [x] T004 [P] [R] Tạo `src/server/actions/admin.actions.ts` với `getDashboardStats()` → `ActionResult<AdminDashboardStats>`
+- [x] T005 [P] [R] Tạo `src/server/actions/purchases.actions.ts` với `getUserPurchases()` → `ActionResult<UserPurchase[]>`
+- [x] T006 [P] [R] Tạo `src/server/actions/reading-progress.actions.ts` với `getUserReadingProgress()` → `ActionResult<UserReadingProgress[]>`
 
 ### Modify Existing Actions
 
-- [ ] T007 [P] [R] Thêm `getFeaturedBooks()` vào `src/server/actions/books.actions.ts` → `ActionResult<FeaturedBook[]>`
+- [x] T007 [P] [R] Thêm `getFeaturedBooks()` vào `src/server/actions/books.actions.ts` → `ActionResult<FeaturedBook[]>`
 - [ ] T008 [P] [R] Thêm `getPublishedBooks(filters)` vào `src/server/actions/books.actions.ts` → `ActionResult<PaginationResult<BookListItem>>`
 - [ ] T009 [P] [R] Thêm `getBookDetailBySlug(slug)` vào `src/server/actions/books.actions.ts` → `ActionResult<BookDetail>`
 - [ ] T010 [P] [R] Thêm `getBookById(bookId)` vào `src/server/actions/books.actions.ts` → `ActionResult<Book>`
@@ -66,10 +66,10 @@
 
 ### Admin Pages (depends on T004, T010, T013, T014)
 
-- [ ] T021 [R] Refactor `src/app/(admin)/admin/page.tsx` — dùng `getDashboardStats()`, loại bỏ 2x `as any` (FR-R06)
-- [ ] T022 [R] Refactor `src/app/(admin)/admin/books/[bookId]/edit/page.tsx` — dùng `getBookById()` (FR-R07)
+- [x] T021 [R] Refactor `src/app/(admin)/admin/page.tsx` — dùng `getDashboardStats()`, loại bỏ 2x `as any` (FR-R06)
+- [x] T022 [R] Refactor `src/app/(admin)/admin/books/[bookId]/edit/page.tsx` — dùng `getBookById()` (FR-R07)
 - [ ] T023 [R] Refactor `src/app/(admin)/admin/books/[bookId]/chapters/page.tsx` — dùng `getBookWithChaptersList()`, loại bỏ 1x `as any` (FR-R08)
-- [ ] T024 [R] Refactor `src/app/(admin)/admin/books/[bookId]/chapters/[chapterId]/edit/page.tsx` — dùng `getChapterById()` (FR-R09)
+- [x] T024 [R] Refactor `src/app/(admin)/admin/books/[bookId]/chapters/[chapterId]/edit/page.tsx` — dùng `getChapterById()` (FR-R09)
 
 **Checkpoint**: MVC refactor hoàn tất — 0 Supabase imports trong pages, 0 `as any` casts
 
@@ -87,12 +87,12 @@
 
 ### Pages & Components
 
-- [ ] T026 [P] [B] Tạo `src/components/author/AuthorRegisterForm.tsx` — form tạo pen_name, bio (FR-B01)
+- [x] T026 [P] [B] Tạo `src/components/author/AuthorRegisterForm.tsx` — form tạo pen_name, bio (FR-B01)
 - [ ] T027 [P] [B] Tạo `src/components/author/AuthorEditForm.tsx` — form edit pen_name, bio, avatar (FR-B02)
-- [ ] T028 [B] Tạo `src/app/(main)/author/register/page.tsx` — author registration page (FR-B01, depends T025, T026)
+- [x] T028 [B] Tạo `src/app/(main)/author/register/page.tsx` — author registration page (FR-B01, depends T025, T026)
 - [ ] T029 [B] Tạo `src/app/(main)/author/edit/page.tsx` — author profile edit page (FR-B02, depends T025, T027)
 - [ ] T030 [B] Tạo `src/app/(main)/author/books/page.tsx` — "My Books" listing (FR-B03, depends T025)
-- [ ] T031 [B] Tạo `src/app/(main)/author/dashboard/page.tsx` — author statistics (FR-B04, depends T025)
+- [x] T031 [B] Tạo `src/app/(main)/author/dashboard/page.tsx` — author statistics (FR-B04, depends T025)
 
 **Checkpoint**: Author module complete — 4 pages + CRUD actions
 
@@ -107,18 +107,18 @@
 ### Server Actions
 
 - [ ] T032 [P] [C] Tạo `src/server/actions/reviews.actions.ts` với `createReview()`, `updateReview()`, `deleteReview()`, `getBookReviews()`
-- [ ] T033 [P] [C] Tạo `src/server/actions/subscriptions.actions.ts` với `toggleSubscription()`, `checkSubscription()`
-- [ ] T034 [P] [C] Thêm `getUserProfile()` + `updateUserProfile()` vào `src/server/actions/users.actions.ts`
-- [ ] T035 [P] [C] Thêm `getReadingHistory()` vào `src/server/actions/reading-progress.actions.ts`
+- [x] T033 [P] [C] Tạo `src/server/actions/subscriptions.actions.ts` với `toggleSubscription()`, `checkSubscription()`
+- [x] T034 [P] [C] Thêm `getUserProfile()` + `updateUserProfile()` vào `src/server/actions/users.actions.ts`
+- [x] T035 [P] [C] Thêm `getReadingHistory()` vào `src/server/actions/reading-progress.actions.ts`
 
 ### Pages & Components
 
 - [ ] T036 [P] [C] Tạo `src/components/books/ReviewForm.tsx` + `ReviewList.tsx` (FR-C02)
-- [ ] T037 [P] [C] Tạo `src/components/author/SubscribeButton.tsx` (FR-C03)
-- [ ] T038 [C] Tạo `src/app/(main)/profile/page.tsx` — user profile page (FR-C01, depends T034)
-- [ ] T039 [C] Tạo `src/app/(main)/library/history/page.tsx` — reading history (FR-C04, depends T035)
-- [ ] T040 [C] Tích hợp ReviewForm + ReviewList vào `books/[slug]/page.tsx` (FR-C02, depends T032, T036)
-- [ ] T041 [C] Tích hợp SubscribeButton vào `authors/[authorId]/page.tsx` (FR-C03, depends T033, T037)
+- [x] T037 [P] [C] Tạo `src/components/author/SubscribeButton.tsx` (FR-C03)
+- [x] T038 [C] Tạo `src/app/(main)/profile/page.tsx` — user profile page (FR-C01, depends T034)
+- [x] T039 [C] Tạo `src/app/(main)/library/history/page.tsx` — reading history (FR-C04, depends T035)
+- [x] T040 [C] Tích hợp ReviewForm + ReviewList vào `books/[slug]/page.tsx` (FR-C02, depends T032, T036)
+- [x] T041 [C] Tích hợp SubscribeButton vào `authors/[authorId]/page.tsx` (FR-C03, depends T033, T037)
 
 **Checkpoint**: Reader features complete — reviews, subscribe, profile, history
 
@@ -129,8 +129,8 @@
 **Purpose**: Final type validation + cleanup
 
 - [ ] T042 [D] Validate `src/types/database.types.ts` khớp DB schema — fix mismatches nếu có
-- [ ] T043 [D] Run `npm run build` → fix lỗi TypeScript nếu có
-- [ ] T044 [D] Run `grep -r "as any" src/app/` → confirm 0 results
+- [x] T043 [D] Run `npm run build` → fix lỗi TypeScript nếu có
+- [x] T044 [D] Run `grep -r "as any" src/app/` → confirm 0 results
 - [ ] T045 [D] Run `grep -r "createSupabaseServer" src/app/` → confirm chỉ còn auth callback + api routes
 - [ ] T046 Run `npx next lint` → fix eslint warnings
 

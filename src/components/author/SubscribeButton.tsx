@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { toggleSubscription } from "@/server/actions/subscriptions.actions";
-import Button from "@/components/ui/Button";
+import AsyncButton from "@/components/ui/AsyncButton";
 import { Bell, BellOff } from "lucide-react";
 
 interface SubscribeButtonProps {
@@ -24,21 +24,14 @@ export default function SubscribeButton({ authorId, initialSubscribed }: Subscri
   }
 
   return (
-    <Button
+    <AsyncButton
       onClick={handleToggle}
-      disabled={isPending}
+      isPending={isPending}
       variant={subscribed ? "ghost" : "secondary"}
       className="gap-2"
-    >
-      {subscribed ? (
-        <>
-          <BellOff className="h-4 w-4" /> Đang theo dõi
-        </>
-      ) : (
-        <>
-          <Bell className="h-4 w-4" /> Theo dõi
-        </>
-      )}
-    </Button>
+      icon={subscribed ? <BellOff className="h-4 w-4" /> : <Bell className="h-4 w-4" />}
+      idleLabel={subscribed ? "Đang theo dõi" : "Theo dõi"}
+      pendingLabel={subscribed ? "Đang cập nhật..." : "Đang theo dõi..."}
+    />
   );
 }

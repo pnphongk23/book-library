@@ -6,44 +6,49 @@
 
 | STT | Công nghệ | Phiên bản | Vai trò | Lý do chọn |
 |-----|-----------|-----------|---------|------------|
-| 1 | Next.js | 15.x | Framework full-stack React | App Router hiện đại, tối ưu SSR/SSG, tích hợp Server Actions |
-| 2 | TypeScript | 5.x | Ngôn ngữ lập trình chính | Type safety cao, hỗ trợ IDE tốt, refactor an toàn |
-| 3 | Tailwind CSS | v4 | Styling UI | Utility-first, dark mode native, responsive nhanh |
-| 4 | Supabase | latest | Database + Auth + Storage | BaaS all-in-one: PostgreSQL, Auth, Storage, Realtime, RLS |
-| 5 | @supabase/supabase-js | 2.x | Supabase Client SDK | Client library cho cả Browser và Server |
-| 6 | @supabase/ssr | latest | SSR helpers for Next.js | Quản lý cookie session trong Server Components/Actions |
-| 7 | react-pdf / @react-pdf-viewer | latest | Render PDF trên trình duyệt | Đọc PDF trực tiếp trong web app, UX tốt cho e-book |
-| 8 | react-markdown + remark-gfm + rehype-highlight | latest | Render Markdown | Hỗ trợ GFM (table, task list), highlight code đẹp |
-| 9 | Zod | 3.x | Runtime validation | Validate đầu vào chặt chẽ giữa client/server |
-| 10 | lucide-react | latest | Icon system | Nhẹ, đồng bộ phong cách modern UI |
-| 11 | clsx + tailwind-merge | latest | Gộp class Tailwind | Tránh xung đột class, viết component linh hoạt |
+| 1 | Next.js | 15.x | Framework full-stack React | Hỗ trợ Server Components, Server Actions, tối ưu SSR |
+| 2 | TypeScript | 5.x | Ngôn ngữ lập trình chính | Kiểm tra kiểu dữ liệu tĩnh, giảm lỗi runtime |
+| 3 | Tailwind CSS | v4 | Styling giao diện | Viết CSS nhanh theo utility class, hỗ trợ responsive |
+| 4 | PostgreSQL | (managed) | Hệ quản trị CSDL quan hệ | Hỗ trợ ACID, JSONB, full-text search, Row Level Security |
+| 5 | Supabase SDK | 2.x | Thư viện kết nối CSDL và dịch vụ | Truy vấn PostgreSQL, xác thực, lưu trữ file từ cả server và client |
+| 6 | @supabase/ssr | latest | Hỗ trợ SSR cho Next.js | Quản lý cookie session trong Server Components/Actions |
+| 7 | react-pdf / @react-pdf-viewer | latest | Hiển thị file PDF trên trình duyệt | Cho phép đọc PDF trực tiếp trên web |
+| 8 | react-markdown + remark-gfm + rehype-highlight | latest | Hiển thị nội dung Markdown | Hỗ trợ bảng, danh sách, highlight code |
+| 9 | Zod | 3.x | Kiểm tra dữ liệu đầu vào | Validate dữ liệu từ form trước khi xử lý |
+| 10 | lucide-react | latest | Hệ thống icon | Bộ icon SVG nhẹ, thống nhất phong cách giao diện |
+| 11 | clsx + tailwind-merge | latest | Gộp class CSS | Tránh xung đột class khi kết hợp nhiều điều kiện |
 
 ### 1.2 Mô tả chi tiết các công nghệ lõi
 
 - **Next.js 15**
   - Sử dụng **App Router** theo cấu trúc thư mục `app/`.
-  - Tận dụng **React Server Components** để giảm JS phía client.
-  - Dùng **Server Actions** cho form submit, giảm boilerplate API.
-  - Dùng **API Routes** trong `app/api` cho các tình huống client-side fetching.
-  - Dùng **middleware** để chặn truy cập trái phép và kiểm soát RBAC.
-  - Kết hợp **dynamic/static rendering** theo từng route để tối ưu hiệu năng.
+  - Sử dụng **React Server Components** để render HTML phía server, giảm JavaScript gửi về trình duyệt.
+  - Sử dụng **Server Actions** để xử lý thao tác ghi dữ liệu (thêm, sửa, xóa) từ form.
+  - Sử dụng **API Routes** trong `app/api` cho các trường hợp cần gọi API từ phía client.
+  - Sử dụng **middleware** để kiểm tra xác thực và phân quyền trước khi truy cập trang.
 
 - **TypeScript 5.x**
-  - Bảo đảm type safety toàn bộ stack từ UI, server actions đến Supabase query.
-  - Giảm lỗi runtime khi phát triển tính năng phức tạp (premium, RBAC, phân trang).
-  - IDE support tốt cho auto-complete, rename symbol, refactoring.
+  - Kiểm tra kiểu dữ liệu tĩnh xuyên suốt từ giao diện, server actions đến truy vấn CSDL.
+  - Giảm lỗi runtime khi phát triển tính năng phức tạp (premium, phân quyền, phân trang).
+  - Hỗ trợ IDE tốt cho auto-complete và refactoring an toàn.
 
 - **Tailwind CSS v4**
-  - Phù hợp xây dựng nhanh giao diện hiện đại.
-  - Hỗ trợ dark mode và glassmorphism tự nhiên.
-  - Dễ chuẩn hóa spacing, typography, responsive theo breakpoints.
+  - Viết CSS nhanh theo lớp tiện ích (utility class).
+  - Hỗ trợ dark mode và responsive theo breakpoints.
+  - Dễ chuẩn hóa spacing, typography trong toàn bộ giao diện.
 
-- **Supabase (PostgreSQL + Auth + Storage)**
-  - **Supabase PostgreSQL**: managed database với full ACID, JSONB, full-text search, index chiến lược.
-  - **Supabase Auth**: xác thực email/password, OAuth (Google, GitHub...), Magic Link, session quản lý tự động.
-  - **Supabase Storage**: lưu trữ ảnh bìa, file PDF với bucket policies và access control.
-  - **Row Level Security (RLS)**: kiểm soát quyền truy cập dữ liệu ngay tại tầng database.
-  - Áp dụng RBAC theo role: `ADMIN`, `AUTHOR`, `READER` qua bảng `profiles`.
+- **PostgreSQL (hệ quản trị CSDL)**
+  - Cơ sở dữ liệu quan hệ hỗ trợ đầy đủ ACID, JSONB, full-text search.
+  - Áp dụng **Row Level Security (RLS)** để kiểm soát quyền truy cập dữ liệu trực tiếp tại tầng CSDL.
+  - Phân quyền theo vai trò (RBAC): `ADMIN`, `AUTHOR`, `READER` thông qua bảng `profiles`.
+
+- **Hệ thống xác thực (Authentication)**
+  - Xác thực bằng email và mật khẩu, quản lý session JWT tự động.
+  - Hỗ trợ mở rộng xác thực qua OAuth (Google, GitHub).
+
+- **Dịch vụ lưu trữ file (Storage)**
+  - Lưu trữ ảnh bìa sách và file PDF nội dung.
+  - Áp dụng chính sách truy cập (bucket policies) để kiểm soát quyền đọc/ghi file.
 
 ---
 
@@ -51,50 +56,62 @@
 
 ### 2.1 Mô tả kiến trúc tổng quan
 
-Hệ thống được xây dựng theo kiến trúc web full-stack trên Next.js App Router:
+Hệ thống được xây dựng theo mô hình **MVC (Model-View-Controller)**, trong đó các thành phần được phân tách rõ ràng:
 
-1. **Presentation Layer**
-   - Browser hiển thị UI.
-   - Thành phần giao diện chia thành Server Components (render dữ liệu) và Client Components (tương tác).
+1. **Model (Mô hình dữ liệu)**
+   - Các định nghĩa kiểu dữ liệu TypeScript trong `src/types/` ánh xạ cấu trúc bảng PostgreSQL.
+   - Schema cơ sở dữ liệu được quản lý qua file migration SQL (`supabase/migrations/`).
+   - Thư viện Zod kiểm tra tính hợp lệ của dữ liệu đầu vào từ form.
 
-2. **Application Layer (Next.js Server)**
-   - Route Groups: `(admin)`, `(auth)`, `(main)`.
-   - Server Actions xử lý các thao tác ghi dữ liệu (CRUD).
-   - API Routes phục vụ client-side fetch/search/filter.
-   - Middleware đảm nhiệm xác thực và phân quyền truy cập tuyến đường.
+2. **View (Giao diện người dùng)**
+   - Các trang và component React trong `src/app/` và `src/components/`.
+   - Server Components render HTML phía server, giúp tải trang nhanh và hỗ trợ SEO.
+   - Client Components (khai báo `"use client"`) xử lý tương tác: nhập liệu, sự kiện click, dialog.
+   - Giao diện được xây dựng bằng Tailwind CSS và thư viện shadcn/ui.
 
-3. **Data Access Layer**
-   - Supabase Client (server/browser) với `@supabase/ssr` cho cookie-based session.
+3. **Controller (Điều khiển xử lý)**
+   - Server Actions trong `src/server/actions/` xử lý logic nghiệp vụ: thêm, sửa, xóa dữ liệu cho từng module (sách, tác giả, danh mục, đánh giá, người dùng).
+   - API Routes trong `src/app/api/` phục vụ tìm kiếm và lọc dữ liệu từ phía client.
+   - Middleware (`src/middleware.ts`) kiểm tra xác thực và phân quyền trước khi truy cập các trang được bảo vệ.
 
-4. **Data Layer**
-   - Supabase PostgreSQL lưu trữ người dùng (profiles), sách, chương, mua premium, đăng ký tác giả.
-   - Row Level Security (RLS) policies kiểm soát quyền truy cập tại tầng database.
-
-5. **Storage Layer**
-   - **Supabase Storage** quản lý ảnh bìa và file PDF với bucket policies.
+Ngoài ra, tầng dữ liệu sử dụng hệ quản trị CSDL PostgreSQL với cơ chế Row Level Security (RLS) để phân quyền truy cập trực tiếp tại tầng CSDL. Hệ thống xác thực quản lý phiên đăng nhập qua JWT, và dịch vụ lưu trữ file quản lý ảnh bìa sách cùng file PDF nội dung.
 
 ### 2.2 Sơ đồ kiến trúc (Mermaid)
 
 ```mermaid
-flowchart LR
-    A[Browser Client] --> B[Next.js 15 App Router]
-    B --> C[Server Components]
-    B --> D[Server Actions / API Routes]
-    B --> E[Middleware Auth + RBAC]
+flowchart TB
+    subgraph View ["View - Giao diện"]
+        A1[Server Components<br/>Render HTML phía server]
+        A2[Client Components<br/>Xử lý tương tác]
+    end
 
-    D --> F[Supabase Client]
-    F --> G[(Supabase PostgreSQL)]
-    F --> H[Supabase Auth]
-    F --> I[Supabase Storage]
+    subgraph Controller ["Controller - Xử lý"]
+        B1[Server Actions<br/>CRUD nghiệp vụ]
+        B2[API Routes<br/>Tìm kiếm, lọc]
+        B3[Middleware<br/>Xác thực, phân quyền]
+    end
 
-    A --> F
+    subgraph Model ["Model - Dữ liệu"]
+        C1[(PostgreSQL<br/>+ RLS)]
+        C2[Authentication<br/>JWT Session]
+        C3[Storage<br/>PDF, Ảnh bìa]
+    end
+
+    A1 --> B1
+    A2 --> B1
+    A2 --> B2
+    B3 --> B1
+    B1 --> C1
+    B2 --> C1
+    B1 --> C2
+    B1 --> C3
 ```
 
 ### 2.3 Luồng xử lý tiêu biểu
 
 - Người dùng truy cập trang đọc chương.
-- Middleware kiểm tra session Supabase Auth, xác định có cần đăng nhập hay không.
-- Server Component lấy dữ liệu chapter/book từ Supabase (qua `supabase.from('chapters')`).
+- Middleware kiểm tra session xác thực, xác định người dùng có cần đăng nhập hay không.
+- Server Component truy vấn dữ liệu chapter/book từ PostgreSQL.
 - Hàm kiểm tra premium xác định quyền đọc.
 - Nếu được phép: render PDF/Markdown.
 - Nếu không được phép: hiển thị màn hình yêu cầu mua premium.
@@ -723,6 +740,6 @@ export async function GET(request: Request) {
 
 ### Tổng kết phần triển khai
 
-Tài liệu triển khai đã mô tả đầy đủ stack công nghệ (Next.js + Supabase), kiến trúc App Router, cấu trúc thư mục chuẩn hóa và các đoạn code tiêu biểu cho các luồng quan trọng: Supabase client setup, CRUD sách, tìm kiếm, RBAC qua middleware, premium gating, trang đọc online đa định dạng, và auth callback. Đây là nền tảng vững chắc để mở rộng các tính năng nâng cao như thanh toán thật, hệ thống gợi ý, và tối ưu hiệu năng ở giai đoạn sau.
+Phần triển khai đã mô tả đầy đủ các công nghệ sử dụng, kiến trúc MVC, cấu trúc thư mục và các đoạn code tiêu biểu cho các luồng xử lý chính: kết nối CSDL, CRUD sách, tìm kiếm, phân quyền qua middleware, kiểm tra quyền truy cập premium, trang đọc sách trực tuyến đa định dạng, và xử lý callback xác thực.
 
 

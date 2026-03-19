@@ -2,10 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBookDetailBySlug } from "@/server/actions/books.actions";
+import { getCheckoutSummary } from "@/server/actions/purchases.actions";
 import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
 import ReviewList from "@/components/books/ReviewList";
 import ReviewForm from "@/components/books/ReviewForm";
+import PurchaseCTAGroup from "@/components/premium/PurchaseCTAGroup";
 import { formatDate, formatPrice } from "@/lib/utils";
 
 type BookDetailPageProps = {
@@ -23,6 +25,12 @@ export default async function BookDetailPage({ params }: BookDetailPageProps) {
   const reviews = book.reviews ?? [];
   const author = book.author_profiles;
 
+  const checkoutSummaryResult = await getCheckoutSummary("BOOK", book.id);
+  const isOwned = checkoutSummaryResult.success ? checkoutSummaryResult.data.isAlreadyOwned : false;
+  const requiresPurchase = checkoutSummaryResult.success
+    ? checkoutSummaryResult.data.requiresPurchase
+    : Boolean(book.is_premium);
+
   return (
     <div className="space-y-10">
       <section className="grid gap-6 lg:grid-cols-[320px_1fr]">
@@ -39,7 +47,10 @@ export default async function BookDetailPage({ params }: BookDetailPageProps) {
         <Card className="p-6">
           <div className="mb-3 flex flex-wrap items-center gap-2">
             {book.is_premium ? <Badge variant="premium">Premium</Badge> : <Badge variant="free">Miễn phí</Badge>}
-            <Badge variant={book.is_published ? "published" : "draft"}>{book.is_published ? "Đã xuất bản" : "Bản nháp"}</Badge>
+            {isOwned ? <Badge variant="published">Đã sở hữu</Badge> : null}
+            <Badge variant={book.is_published ? "published" : "draft"}>
+              {book.is_published ? "Đã xuất bản" : "Bản nháp"}
+            </Badge>
           </div>
 
           <h1 className="text-3xl font-bold text-gray-100">{book.title}</h1>
@@ -49,7 +60,7 @@ export default async function BookDetailPage({ params }: BookDetailPageProps) {
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-white/10 bg-gray-800/40 p-4">
               <p className="text-sm text-gray-400">Giá</p>
-              <p className="text-lg font-semibold text-cyan-300">
+              <p className="text-lg font-semibold text-amber-200">
                 {book.is_premium && book.book_price_cents ? formatPrice(book.book_price_cents) : "Miễn phí"}
               </p>
             </div>
@@ -58,29 +69,41 @@ export default async function BookDetailPage({ params }: BookDetailPageProps) {
               <p className="text-lg font-semibold text-gray-100">{book.published_at ? formatDate(book.published_at) : "Chưa cập nhật"}</p>
             </div>
           </div>
+
+          <div className="mt-6">
+            <PurchaseCTAGroup
+              canReadNow={!requiresPurchase}
+              readHref={chapters[0] ? `/read/${book.slug}/${chapters[0].slug}` : `/books/${book.slug}`}
+              checkoutHref={`/checkout?type=book&id=${book.id}`}
+            />
+          </div>
         </Card>
       </section>
 
       <section>
         <h2 className="mb-4 text-2xl font-semibold">Danh sách chương</h2>
-        <div className="space-y-3">
-          {chapters.map((chapter) => (
-            <Link
-              key={chapter.id}
-              href={`/read/${book.slug}/${chapter.slug}`}
-              className="flex items-center justify-between rounded-2xl border border-white/10 bg-gray-900/50 p-4 transition hover:border-violet-400/50"
-            >
-              <div>
-                <p className="font-medium text-gray-100">Chương {chapter.chapter_order}: {chapter.title}</p>
-                <p className="text-sm text-gray-400">Slug: {chapter.slug}</p>
-              </div>
-              <div className="flex gap-2">
-                {chapter.is_free_preview ? <Badge variant="free">Xem trước</Badge> : null}
-                {chapter.is_premium ? <Badge variant="premium">Premium</Badge> : null}
-              </div>
-            </Link>
-          ))}
-        </div>
+        {chapters.length === 0 ? (
+          <Card className="p-6 text-gray-300">Chưa có chương khả dụng.</Card>
+        ) : (
+          <div className="space-y-3">
+            {chapters.map((chapter) => (
+              <Link
+                key={chapter.id}
+                href={`/read/${book.slug}/${chapter.slug}`}
+                className="flex items-center justify-between rounded-2xl border border-white/10 bg-gray-900/50 p-4 transition hover:border-violet-400/50"
+              >
+                <div>
+                  <p className="font-medium text-gray-100">Chương {chapter.chapter_order}: {chapter.title}</p>
+                  <p className="text-sm text-gray-400">Slug: {chapter.slug}</p>
+                </div>
+                <div className="flex gap-2">
+                  {chapter.is_free_preview ? <Badge variant="free">Xem trước</Badge> : null}
+                  {chapter.is_premium ? <Badge variant="premium">Premium</Badge> : null}
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
 
       <section>

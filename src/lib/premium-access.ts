@@ -37,7 +37,7 @@ export async function checkChapterAccess(
 
   const { data: chapter } = await supabase
     .from("chapters")
-    .select("id, is_free_preview, book_id, books!inner(is_premium)")
+    .select("id, is_premium, is_free_preview, book_id, books!inner(is_premium)")
     .eq("id", chapterId)
     .single();
 
@@ -50,8 +50,8 @@ export async function checkChapterAccess(
   }
 
   const books = chapter.books as unknown as { is_premium: boolean } | null;
-  if (!books?.is_premium) {
-    return { allowed: true, canAccess: true, reason: "Sách miễn phí" };
+  if (!books?.is_premium && !chapter.is_premium) {
+    return { allowed: true, canAccess: true, reason: "Sách/chương miễn phí" };
   }
 
   if (!userId) {

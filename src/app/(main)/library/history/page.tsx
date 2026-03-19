@@ -4,6 +4,7 @@ import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import { Clock } from "lucide-react";
 import type { UserReadingProgress } from "@/types";
+import HistoryListItem from "@/components/library/HistoryListItem";
 
 export default async function ReadingHistoryPage() {
   const result = await getReadingHistory();
@@ -31,23 +32,7 @@ export default async function ReadingHistoryPage() {
       ) : (
         <div className="space-y-3">
           {progress.map((item) => (
-            <Card key={item.id} className="flex items-center gap-4 p-4">
-              <div className="flex-1">
-                <h3 className="font-semibold text-gray-100">{item.books?.title ?? "Sách"}</h3>
-                <p className="text-sm text-gray-400">
-                  Chương: {item.chapters?.title ?? "—"} · Tiến độ: {item.percent}%
-                </p>
-              </div>
-              <div className="text-right text-sm text-gray-500">
-                {new Date(item.last_read_at).toLocaleDateString("vi-VN")}
-              </div>
-              <div className="h-2 w-24 overflow-hidden rounded-full bg-gray-700">
-                <div
-                  className="h-full rounded-full bg-indigo-500"
-                  style={{ width: `${item.percent}%` }}
-                />
-              </div>
-            </Card>
+            <HistoryListItem key={item.id} item={item} />
           ))}
         </div>
       )}

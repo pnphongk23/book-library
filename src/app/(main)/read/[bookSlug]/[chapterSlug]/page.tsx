@@ -1,12 +1,13 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getChapterForReading } from "@/server/actions/chapters.actions";
 import { getUserProfile } from "@/server/actions/users.actions";
 import { checkChapterAccess } from "@/lib/premium-access";
 import MarkdownRenderer from "@/components/reader/MarkdownRenderer";
 import PdfReader from "@/components/reader/PdfReader";
-import PremiumPaywall from "@/components/premium/PremiumPaywall";
 import Card from "@/components/ui/Card";
+import ReaderTopBar from "@/components/reader/ReaderTopBar";
+import AccessGateBanner from "@/components/premium/AccessGateBanner";
+import SaveProgressButton from "./save-progress-button";
 
 type ReaderPageProps = {
   params: Promise<{ bookSlug: string; chapterSlug: string }>;
@@ -16,7 +17,6 @@ export default async function ReaderPage({ params }: ReaderPageProps) {
   const { bookSlug, chapterSlug } = await params;
 
   const result = await getChapterForReading(bookSlug, chapterSlug);
-
   if (!result.success) notFound();
 
   const chapter = result.data;
@@ -27,26 +27,40 @@ export default async function ReaderPage({ params }: ReaderPageProps) {
 
   return (
     <div className="space-y-6">
-      <Card className="p-5">
-        <p className="text-sm text-gray-400">Đang đọc</p>
-        <h1 className="mt-1 text-2xl font-semibold text-gray-100">{chapter.title}</h1>
-        <p className="mt-1 text-gray-300">Sách: <Link href={`/books/${book.slug}`} className="text-cyan-300">{book.title}</Link></p>
-      </Card>
+      <ReaderTopBar
+        chapterTitle={chapter.title}
+        bookTitle={book.title}
+        bookSlug={book.slug}
+        progressPercent={0}
+      />
 
       {!access.allowed ? (
-        <PremiumPaywall
-          title="Chương này yêu cầu quyền truy cập premium"
+        <AccessGateBanner
           reason={access.reason || "Bạn chưa có quyền đọc chương này."}
           bookId={book.id}
           chapterId={chapter.id}
           isLoggedIn={Boolean(userId)}
         />
       ) : chapter.content_markdown ? (
-        <Card className="p-6">
-          <MarkdownRenderer content={chapter.content_markdown} />
-        </Card>
+        <>
+          <Card className="p-6">
+            <MarkdownRenderer content={chapter.content_markdown} />
+          </Card>
+          {userId ? (
+            <div className="flex justify-end">
+              <SaveProgressButton bookId={book.id} chapterId={chapter.id} defaultPercent={100} />
+            </div>
+          ) : null}
+        </>
       ) : chapter.pdf_file_url ? (
-        <PdfReader url={chapter.pdf_file_url} title={chapter.title} />
+        <>
+          <PdfReader url={chapter.pdf_file_url} title={chapter.title} />
+          {userId ? (
+            <div className="flex justify-end">
+              <SaveProgressButton bookId={book.id} chapterId={chapter.id} defaultPercent={100} />
+            </div>
+          ) : null}
+        </>
       ) : (
         <Card className="p-6 text-gray-300">Nội dung chương đang được cập nhật.</Card>
       )}

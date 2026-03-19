@@ -1,5 +1,6 @@
-import { Lock, Crown } from "lucide-react";
+import { Lock } from "lucide-react";
 import Button from "@/components/ui/Button";
+import PurchaseCTAGroup from "@/components/premium/PurchaseCTAGroup";
 
 type PremiumPaywallProps = {
   title?: string;
@@ -21,6 +22,16 @@ export function PremiumPaywall({
     : bookId
       ? `/checkout?type=book&id=${bookId}`
       : "/books";
+  const loginHref = `/auth/login?callbackUrl=${encodeURIComponent(buyHref)}`;
+
+  const checkoutHref = chapterId
+    ? `/checkout?type=chapter&id=${chapterId}`
+    : bookId
+      ? `/checkout?type=book&id=${bookId}`
+      : "/books";
+
+  const canReadNow = false;
+  const readHref = undefined;
 
   return (
     <div className="mx-auto max-w-2xl rounded-2xl border border-violet-400/40 bg-gradient-to-br from-violet-900/30 to-cyan-900/20 p-8 backdrop-blur-xl">
@@ -32,13 +43,11 @@ export function PremiumPaywall({
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         {!isLoggedIn ? (
-          <Button href="/auth/login" variant="secondary">
+          <Button href={loginHref} variant="secondary">
             Đăng nhập để tiếp tục
           </Button>
         ) : null}
-        <Button href={buyHref} icon={<Crown className="h-4 w-4" />}>
-          Mua quyền truy cập
-        </Button>
+        <PurchaseCTAGroup canReadNow={canReadNow} readHref={readHref} checkoutHref={checkoutHref} />
       </div>
     </div>
   );

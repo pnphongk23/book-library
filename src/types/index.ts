@@ -194,8 +194,12 @@ export interface AuthorDashboardStats {
 /** User purchase with book info */
 export interface UserPurchase {
   id: string;
+  target_type: "BOOK" | "CHAPTER";
+  book_id: string | null;
+  chapter_id: string | null;
   amount_cents: number;
   status: string;
+  currency: string;
   created_at: string;
   books: { title: string; slug: string } | null;
 }
