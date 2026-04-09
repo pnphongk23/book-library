@@ -97,9 +97,7 @@ export default async function LibraryPage({ searchParams }: LibraryPageProps) {
                     <div className="p-4">
                       <p className="font-medium text-gray-100 line-clamp-2">{book?.title ?? "Nội dung"}</p>
                       <p className="mt-1 text-sm text-gray-400">
-                        {(Array.isArray(book?.author_profiles)
-                          ? book?.author_profiles[0]?.pen_name
-                          : book?.author_profiles?.pen_name) ?? "Tác giả"}
+                        {(book?.author_profiles as unknown as { pen_name?: string })?.pen_name ?? "Tác giả"}
                       </p>
                       <p className="mt-1 text-xs text-gray-500">
                         Mua ngày {formatDate(purchase.created_at)} · {formatPrice(purchase.amount_cents)}
