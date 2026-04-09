@@ -1,16 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Lock, Unlock } from "lucide-react";
 import { getBookDetailBySlug } from "@/server/actions/books.actions";
-import { getCheckoutSummary } from "@/server/actions/purchases.actions";
-import { getBookReadingProgress } from "@/server/actions/reading-progress.actions";
+import { hasUserPurchasedBook } from "@/server/actions/purchases.actions";
 import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
+import Button from "@/components/ui/Button";
 import ReviewList from "@/components/books/ReviewList";
 import ReviewForm from "@/components/books/ReviewForm";
-import PurchaseCTAGroup from "@/components/premium/PurchaseCTAGroup";
-import ContinueReadingBadge from "@/components/books/ContinueReadingBadge";
+import PurchaseButton from "@/components/premium/PurchaseButton";
 import { formatDate, formatPrice } from "@/lib/utils";
 
 type BookDetailPageProps = {
@@ -28,14 +26,8 @@ export default async function BookDetailPage({ params }: BookDetailPageProps) {
   const reviews = book.reviews ?? [];
   const author = book.author_profiles;
 
-  const checkoutSummaryResult = await getCheckoutSummary("BOOK", book.id);
-  const isOwned = checkoutSummaryResult.success ? checkoutSummaryResult.data.isAlreadyOwned : false;
-  const requiresPurchase = checkoutSummaryResult.success
-    ? checkoutSummaryResult.data.requiresPurchase
-    : Boolean(book.is_premium);
-
-  const progressResult = await getBookReadingProgress(book.id);
-  const readingProgress = progressResult.success ? progressResult.data : null;
+  const isOwned = await hasUserPurchasedBook(book.id);
+  const requiresPurchase = Boolean(book.is_premium) && !isOwned;
 
   return (
     <div className="space-y-10">
@@ -61,9 +53,6 @@ export default async function BookDetailPage({ params }: BookDetailPageProps) {
 
           <h1 className="text-3xl font-bold text-gray-100">{book.title}</h1>
           <p className="mt-2 text-gray-300">Tác giả: {author?.pen_name}</p>
-          {author?.bio && (
-            <p className="mt-2 text-sm text-gray-400 line-clamp-3">{author.bio}</p>
-          )}
           <p className="mt-4 whitespace-pre-line text-gray-300">{book.description || "Chưa có mô tả."}</p>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -80,25 +69,21 @@ export default async function BookDetailPage({ params }: BookDetailPageProps) {
           </div>
 
           <div className="mt-6">
-            <PurchaseCTAGroup
-              canReadNow={!requiresPurchase}
-              readHref={chapters[0] ? `/read/${book.slug}/${chapters[0].slug}` : `/books/${book.slug}`}
-              checkoutHref={`/checkout?type=book&id=${book.id}`}
-            />
+            {requiresPurchase ? (
+              <PurchaseButton bookId={book.id} priceCents={book.book_price_cents ?? 0} />
+            ) : (
+              <Button href={chapters[0] ? `/read/${book.slug}/${chapters[0].slug}` : `/books/${book.slug}`}>
+                {isOwned ? "Tiếp tục đọc" : "Đọc ngay"}
+              </Button>
+            )}
           </div>
         </Card>
       </section>
 
-      {readingProgress && (
-        <section>
-          <ContinueReadingBadge bookSlug={book.slug} progress={readingProgress} />
-        </section>
-      )}
-
       <section>
         <h2 className="mb-4 text-2xl font-semibold">Danh sách chương</h2>
         {chapters.length === 0 ? (
-          <Card className="p-6 text-gray-300">Sách chưa có nội dung.</Card>
+          <Card className="p-6 text-gray-300">Chưa có chương khả dụng.</Card>
         ) : (
           <div className="space-y-3">
             {chapters.map((chapter) => (
@@ -109,20 +94,10 @@ export default async function BookDetailPage({ params }: BookDetailPageProps) {
               >
                 <div>
                   <p className="font-medium text-gray-100">Chương {chapter.chapter_order}: {chapter.title}</p>
-                  <p className="text-sm text-gray-400">Slug: {chapter.slug}</p>
                 </div>
-                <div className="flex items-center gap-2">
-                  {chapter.is_free_preview ? (
-                    <span className="inline-flex items-center gap-1 text-green-400">
-                      <Unlock className="h-4 w-4" />
-                      <span className="text-xs">Miễn phí</span>
-                    </span>
-                  ) : chapter.is_premium ? (
-                    <span className="inline-flex items-center gap-1 text-amber-400">
-                      <Lock className="h-4 w-4" />
-                      <span className="text-xs">Premium</span>
-                    </span>
-                  ) : null}
+                <div className="flex gap-2">
+                  {chapter.is_free_preview ? <Badge variant="free">Xem trước</Badge> : null}
+                  {chapter.is_premium ? <Badge variant="premium">Premium</Badge> : null}
                 </div>
               </Link>
             ))}
