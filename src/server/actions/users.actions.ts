@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { ensureAdmin } from "@/lib/auth-helpers";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import type { ActionResult, PaginationResult, Role } from "@/types";
 
@@ -10,27 +11,6 @@ const updateUserRoleSchema = z.object({
   userId: z.string().uuid("Thiếu ID người dùng"),
   role: z.enum(["ADMIN", "AUTHOR", "READER"]),
 });
-
-async function ensureAdmin(): Promise<{ success: false; error: string } | null> {
-  const supabase = await createSupabaseServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return { success: false, error: "Vui lòng đăng nhập" };
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (profile?.role !== "ADMIN") {
-    return { success: false, error: "Bạn không có quyền thực hiện thao tác này" };
-  }
-
-  return null;
-}
 
 export async function getUsers(
   page = 1,
@@ -48,8 +28,10 @@ export async function getUsers(
     }>
   >
 > {
-  const permissionError = await ensureAdmin();
-  if (permissionError) return permissionError;
+  const adminResult = await ensureAdmin();
+  if (!adminResult.success) return adminResult;
+
+  const { supabase } = adminResult.data;
 
   const safePage = Math.max(1, page);
   const safeLimit = Math.max(1, Math.min(100, limit));
@@ -57,8 +39,6 @@ export async function getUsers(
   const to = from + safeLimit - 1;
 
   try {
-    const supabase = await createSupabaseServer();
-
     const { data, count, error } = await supabase
       .from("profiles")
       .select("*", { count: "exact" })
@@ -67,7 +47,7 @@ export async function getUsers(
 
     if (error) throw new Error(error.message);
 
-    const mappedData = (data ?? []).map((user) => ({
+    const mappedData = (data ?? []).map((user: any) => ({
       id: user.id,
       name: user.name,
       email: user.email,
@@ -96,17 +76,22 @@ export async function updateUserRole(
   userId: string,
   role: Role,
 ): Promise<ActionResult<{ id: string; role: Role }>> {
-  const permissionError = await ensureAdmin();
-  if (permissionError) return permissionError;
+  const adminResult = await ensureAdmin();
+  if (!adminResult.success) return adminResult;
+
+  const { user, supabase } = adminResult.data;
 
   const parsed = updateUserRoleSchema.safeParse({ userId, role });
   if (!parsed.success) {
     return { success: false, error: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ" };
   }
 
-  try {
-    const supabase = await createSupabaseServer();
+  // Prevent admin from demoting themselves
+  if (parsed.data.userId === user.id && parsed.data.role !== "ADMIN") {
+    return { success: false, error: "Không thể thay đổi vai trò của chính mình" };
+  }
 
+  try {
     const { data: updated, error } = await supabase
       .from("profiles")
       .update({ role: parsed.data.role, updated_at: new Date().toISOString() })
@@ -115,6 +100,32 @@ export async function updateUserRole(
       .single();
 
     if (error) throw new Error(error.message);
+
+    // If promoting to AUTHOR, auto-create author_profiles if not exists
+    if (parsed.data.role === "AUTHOR") {
+      // Get the target user's profile for pen_name
+      const { data: targetProfile } = await supabase
+        .from("profiles")
+        .select("name")
+        .eq("id", parsed.data.userId)
+        .single();
+
+      // Check if author_profiles already exists
+      const { data: existingAuthor } = await supabase
+        .from("author_profiles")
+        .select("id")
+        .eq("user_id", parsed.data.userId)
+        .maybeSingle();
+
+      if (!existingAuthor && targetProfile) {
+        await supabase.from("author_profiles").insert({
+          user_id: parsed.data.userId,
+          pen_name: targetProfile.name,
+          is_verified: false,
+        });
+      }
+    }
+    // When demoting AUTHOR → READER: keep author_profiles (don't delete)
 
     revalidatePath("/admin/users");
 
@@ -131,16 +142,16 @@ export async function updateUserRole(
 export async function toggleUserActive(
   userId: string,
 ): Promise<ActionResult<{ id: string; is_active: boolean }>> {
-  const permissionError = await ensureAdmin();
-  if (permissionError) return permissionError;
+  const adminResult = await ensureAdmin();
+  if (!adminResult.success) return adminResult;
+
+  const { supabase } = adminResult.data;
 
   if (!userId) {
     return { success: false, error: "Thiếu ID người dùng" };
   }
 
   try {
-    const supabase = await createSupabaseServer();
-
     const { data: user, error: fetchError } = await supabase
       .from("profiles")
       .select("id, role, is_active")
