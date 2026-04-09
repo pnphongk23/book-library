@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
@@ -34,6 +34,7 @@ export function PdfReader({ url, title = "Tài liệu PDF" }: PdfReaderProps) {
   const [scale, setScale] = useState(DEFAULT_SCALE);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [containerWidth, setContainerWidth] = useState(800);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const onLoadSuccess = useCallback(({ numPages: total }: { numPages: number }) => {
@@ -59,7 +60,16 @@ export function PdfReader({ url, title = "Tài liệu PDF" }: PdfReaderProps) {
     setNumPages(0);
   };
 
-  const containerWidth = containerRef.current?.clientWidth ?? 800;
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const update = () => setContainerWidth(el.clientWidth);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   const pageWidth = Math.floor(containerWidth * scale * 0.95);
 
   if (loadError) {
@@ -124,7 +134,7 @@ export function PdfReader({ url, title = "Tài liệu PDF" }: PdfReaderProps) {
       </Card>
 
       {/* PDF Document */}
-      <Card className="overflow-auto p-4" ref={containerRef}>
+      <div ref={containerRef} className="glass overflow-auto rounded-2xl border border-white/10 bg-gray-900/50 p-4 backdrop-blur-xl">
         <Document
           file={url}
           onLoadSuccess={onLoadSuccess}
@@ -145,7 +155,7 @@ export function PdfReader({ url, title = "Tài liệu PDF" }: PdfReaderProps) {
             />
           </div>
         </Document>
-      </Card>
+      </div>
     </div>
   );
 }
