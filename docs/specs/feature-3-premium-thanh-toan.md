@@ -172,3 +172,33 @@ Logic kiểm tra quyền truy cập cần hoạt động chính xác tại đi�
 - **SC-304**: Trang "Thư viện của tôi" hiển thị đúng danh sách ≤20 sách đã mua với reading progress trong ≤2 giây.
 - **SC-305**: Duplicate purchase attempt (bấm 2 lần nhanh) KHÔNG tạo 2 records — UNIQUE constraint hoạt động.
 - **SC-306**: Demo flow ấn tượng trước giảng viên: duyệt sách → gặp paywall → mua → nội dung mở ra — hoàn thành trong 1 phút.
+
+---
+
+## Các yêu cầu bị loại bỏ (so với 01-yeu-cau-bai-toan.md)
+
+> Dưới đây là các FR gốc thuộc domain "Thanh toán & Premium" đã bị **bỏ hoặc đơn giản hóa** khi thu gọn scope.
+
+### Bỏ hoàn toàn
+
+| FR gốc | Tên | Lý do bỏ |
+|---|---|---|
+| FR-030 | Mua chapter premium (thanh toán mở khóa từng chapter) | Bỏ chế độ CHAPTER_PREMIUM hoàn toàn. Chỉ giữ mua cả sách (BOOK_PREMIUM). Mua từng chapter tăng gấp đôi logic: purchase cần target_type + chapter_id, access control phải check từng chapter riêng lẻ, paywall cần 2 UI variant (mua chapter vs mua sách). Effort quá lớn so với demo impact. |
+
+### Đơn giản hóa
+
+| FR gốc | Tên | Thay đổi |
+|---|---|---|
+| FR-031 | Mua sách premium (thanh toán qua cổng thanh toán) | Giữ nhưng đơn giản thành **mock payment**. FR gốc yêu cầu "thanh toán qua cổng" — scope mới dùng 1-click purchase (bấm → COMPLETED ngay). Không tích hợp Stripe/VNPay. Lý do: payment gateway cần API key, webhook, sandbox env — quá phức tạp cho bài tập nhóm. |
+| FR-032 | Xem thư viện đã mua (quản lý sách/chapter đã thanh toán) | Giữ nhưng bỏ phần "quản lý chapter đã mua". Vì không có CHAPTER_PREMIUM, thư viện chỉ hiển thị danh sách sách đã mua (không cần phân biệt chapter nào đã mua). |
+
+### Scope bị thu hẹp
+
+| Khía cạnh | Scope gốc | Scope mới | Lý do |
+|---|---|---|---|
+| Premium modes | 3 chế độ: FREE, BOOK_PREMIUM, CHAPTER_PREMIUM | 2 chế độ: FREE, PREMIUM (mua cả sách) | CHAPTER_PREMIUM cần: target_type field, chapter-level purchase, UI mua từng chapter, access control per-chapter. Bỏ giảm ~50% logic purchase + access control. |
+| Payment flow | Full flow: PENDING → redirect cổng thanh toán → callback → COMPLETED/FAILED | Mock: click "Mua ngay" → COMPLETED ngay lập tức | Payment gateway thực cần: Stripe/VNPay integration, webhook endpoint, idempotency, retry logic, sandbox testing. Quá phức tạp cho 10-16 tuần. Mock vẫn demo được business model hoàn chỉnh. |
+| Purchase statuses | 3 trạng thái: PENDING, COMPLETED, FAILED | 1 trạng thái: COMPLETED only | Bỏ PENDING/FAILED vì mock payment luôn thành công. Không cần retry UI, không cần background job xử lý timeout. |
+| Refund/Dispute | Hoàn tiền, xử lý tranh chấp | Không có | Refund cần reverse logic phức tạp: revoke access, update purchase status, notify user. Hoàn toàn ngoài scope bài tập nhóm. |
+| Transaction management (Admin) | Admin xem, quản lý giao dịch, xử lý tranh chấp | Không có trang quản lý giao dịch riêng | Admin chỉ quản lý sách/user/category (Feature 1). Giao dịch purchase không cần admin UI vì mock payment luôn thành công. |
+| Purchase target | Mua sách HOẶC mua chapter | Chỉ mua sách | Bỏ field target_type và chapter_id khỏi bảng purchases. Đơn giản schema và logic. |

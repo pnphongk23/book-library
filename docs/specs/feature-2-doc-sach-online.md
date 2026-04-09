@@ -204,3 +204,33 @@ Khi Reader đọc xong chapter, hệ thống hiển thị nút "Chương tiếp 
 - **SC-204**: Reader đóng tab, mở lại sau 1 ngày, vẫn thấy "Tiếp tục đọc" đúng chapter và percent.
 - **SC-205**: Search "lập trình" trên 100 sách trả kết quả trong ≤1 giây với phân trang đúng.
 - **SC-206**: Trang chi tiết sách hiển thị đúng: metadata, danh sách chương với icon free/premium, thông tin tác giả.
+
+---
+
+## Các yêu cầu bị loại bỏ (so với 01-yeu-cau-bai-toan.md)
+
+> Dưới đây là các FR gốc thuộc domain "Đọc sách, Duyệt, Tương tác" đã bị **bỏ hoặc đơn giản hóa** khi thu gọn scope.
+
+### Bỏ hoàn toàn
+
+| FR gốc | Tên | Lý do bỏ |
+|---|---|---|
+| FR-029 | Subscribe tác giả (Reader follow/unfollow Author) | Toàn bộ module Subscribe bị bỏ. Quá đơn giản (1 bảng, 2 API), không thể hiện kỹ năng đáng kể. Impact gần zero — hệ thống vẫn hoàn chỉnh mà không cần follow. |
+| FR-034 | Đánh giá và nhận xét sách (Rating 1-5 + review text) | Toàn bộ module Đánh giá bị bỏ. Feature phổ biến nhưng không unique, không thuộc core business "tạo-bán-đọc". Bỏ để tập trung vào paywall + reading. |
+| FR-035 | Quản lý danh sách yêu thích (Bookmarks/Favorites) | Ưu tiên Thấp ngay từ yêu cầu gốc. Thêm bảng + UI mà impact thấp. Reader dùng browser bookmark thay thế. |
+
+### Đơn giản hóa
+
+| FR gốc | Tên | Thay đổi |
+|---|---|---|
+| FR-023 | Quản lý thông tin cá nhân (Reader cập nhật profile, đổi mật khẩu) | Không tách FR riêng. Giữ mức cơ bản: Reader xem được profile info. Đổi mật khẩu dùng flow built-in của Supabase Auth (không custom UI). |
+| FR-033 | Xem lịch sử đọc (danh sách sách đã đọc, vị trí gần nhất) | Gộp vào FR-208 (reading progress). Không tạo trang "Lịch sử đọc" riêng — reading progress hiển thị badge "Tiếp tục đọc" trên trang chi tiết sách là đủ. |
+
+### Scope bị thu hẹp
+
+| Khía cạnh | Scope gốc | Scope mới | Lý do |
+|---|---|---|---|
+| Social features | Subscribe + Review + Favorites (3 modules) | Không có module social nào | Cả 3 đều nice-to-have. Bỏ hết để tập trung effort vào core "tạo-bán-đọc". Nếu nhóm xong sớm có thể thêm Reviews làm bonus. |
+| Reading history | Trang riêng hiển thị lịch sử đọc chi tiết | Badge "Tiếp tục đọc" trên trang chi tiết sách | Trang lịch sử riêng cần thêm route + UI + query phức tạp (aggregate). Badge inline đủ UX với effort nhỏ hơn nhiều. |
+| Profile management | Form đầy đủ: đổi tên, avatar, email, password | Chỉ xem profile info. Đổi password dùng Supabase built-in | Custom password reset flow tốn effort (email verification, token) mà Supabase Auth đã có sẵn. |
+| Database tables bỏ | subscriptions, reviews | Bỏ 2 bảng | Bỏ module → bỏ bảng tương ứng. Giảm từ 10 → 8 bảng. |

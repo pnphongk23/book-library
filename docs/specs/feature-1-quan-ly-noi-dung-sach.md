@@ -185,3 +185,37 @@ Author cập nhật thông tin hồ sơ tác giả: bút danh, tiểu sử, ản
 - **SC-103**: Admin có thể đổi role 1 user và khóa 1 user trong vòng 1 phút.
 - **SC-104**: Hệ thống xử lý upload file PDF 20MB thành công trong ≤10 giây trên kết nối 4G.
 - **SC-105**: Slug auto-generation xử lý đúng các trường hợp: tiếng Việt có dấu, ký tự đặc biệt, slug trùng.
+
+---
+
+## Các yêu cầu bị loại bỏ (so với 01-yeu-cau-bai-toan.md)
+
+> Dưới đây là các FR gốc thuộc domain "Quản lý nội dung & Quản trị" đã bị **bỏ hoặc đơn giản hóa** khi thu gọn scope.
+
+### Bỏ hoàn toàn
+
+| FR gốc | Tên | Lý do bỏ |
+|---|---|---|
+| FR-008 | Duyệt nội dung sách (Admin phê duyệt trước xuất bản) | Approval flow phức tạp hóa không cần thiết cho bài tập nhóm. Author tự publish trực tiếp, Admin chỉ quản lý CRUD. |
+| FR-010 | Xem thống kê hệ thống (dashboard tổng quan) | Dashboard thống kê nặng (charts, aggregate queries) tốn effort lớn mà không thuộc core business. Bỏ toàn bộ module stats. |
+| FR-019 | Theo dõi thống kê sách cá nhân (Author xem lượt đọc/mua/đánh giá) | Cùng lý do FR-010 — stats là nice-to-have, không phải core. |
+| FR-020 | Gửi sách chờ duyệt (Author submit → Admin approve) | Cùng lý do FR-008 — bỏ approval flow. |
+
+### Đơn giản hóa
+
+| FR gốc | Tên | Thay đổi |
+|---|---|---|
+| FR-005 | Quản lý tác giả CRUD (Admin tạo/sửa/xóa hồ sơ tác giả) | Admin không cần CRUD tác giả riêng. Author tự quản lý hồ sơ của mình (FR-110). Admin chỉ đổi role READER → AUTHOR qua FR-108. |
+| FR-007 | Upload nội dung Markdown (Admin upload) | Admin không cần upload riêng. Author tự soạn/upload Markdown qua FR-102. |
+| FR-011 | Tìm kiếm và lọc dữ liệu quản trị | Không tách FR riêng. Giữ mức filter/search cơ bản tích hợp sẵn trong các trang CRUD admin (không cần advanced search). |
+| FR-012 | Gán vai trò người dùng | Gộp vào FR-108 (Admin quản lý users). Không tách thành FR riêng vì chỉ là 1 thao tác trong trang quản lý user. |
+| FR-014 | Cập nhật hồ sơ tác giả | Gộp vào FR-110. Không tách "tạo" và "cập nhật" thành 2 FR — cùng 1 form, cùng 1 logic. |
+| FR-018 | Quản lý chapter sách (Author) | Gộp vào FR-102. FR gốc tách riêng chapter management cho Author, nhưng logic giống hệt FR-102 — không cần 2 FR. |
+
+### Scope bị thu hẹp
+
+| Khía cạnh | Scope gốc | Scope mới | Lý do |
+|---|---|---|---|
+| Premium modes | 3 chế độ: FREE, BOOK_PREMIUM, CHAPTER_PREMIUM | 2 chế độ: FREE, PREMIUM | CHAPTER_PREMIUM tăng gấp đôi logic access control + purchase. Bỏ để giảm effort 50%. |
+| Admin dashboard | Dashboard đầy đủ: charts, aggregate, doanh thu | Không có dashboard riêng — chỉ CRUD tables | Dashboard cần chart library + complex queries, effort lớn mà demo impact thấp hơn so với paywall flow. |
+| Author approval | Author submit → Admin review → approve/reject | Author tự publish trực tiếp | Approval flow cần thêm trạng thái sách (PENDING_REVIEW), notification, UI review — quá phức tạp cho 4 người 10-16 tuần. |
