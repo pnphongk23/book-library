@@ -228,14 +228,16 @@ Create 3 exported async functions:
 - Check `profile.role === 'AUTHOR' || profile.role === 'ADMIN'`
 - If not → return error "Ban khong co quyen tac gia"
 - Fetch `author_profiles` by `user_id`
-- If no author_profiles → return error "Ban chua dang ky tac gia"
-- Return `{ user, profile, authorProfile, supabase }`
+- **ADMIN bypass**: If no `author_profiles` AND `profile.role === 'ADMIN'` → set `authorProfile = null` (ADMIN may not be an author)
+- If no `author_profiles` AND `profile.role !== 'ADMIN'` → return error "Ban chua dang ky tac gia"
+- Return `{ user, profile, authorProfile: AuthorProfile | null, supabase }`
 
 **`ensureBookOwner(bookId: string)`**
 - Call `ensureAuthor()`
 - Fetch book by `bookId`
 - If not found → return error "Khong tim thay sach"
-- If `profile.role === 'ADMIN'` → bypass ownership check
+- If `profile.role === 'ADMIN'` → bypass ownership check (no `authorProfile` needed)
+- If `authorProfile === null` → return error "Ban chua dang ky tac gia" (non-admin without profile)
 - If `book.author_id !== authorProfile.id` → return error "Ban khong co quyen voi sach nay"
 - Return `{ user, profile, authorProfile, book, supabase }`
 
@@ -354,7 +356,7 @@ Major refactor of the books server actions to:
 **Zod schema update:**
 ```typescript
 const createBookSchema = z.object({
-  // REMOVE: authorId (auto-set from auth helper)
+  authorId: z.string().uuid().optional(), // ADMIN can specify; AUTHOR auto-set (ignored if provided)
   title: z.string().min(2, "Tieu de phai co it nhat 2 ky tu"),
   description: z.string().optional(),
   coverImageUrl: z.string().url().optional().or(z.literal("")),
@@ -368,7 +370,8 @@ const createBookSchema = z.object({
 
 **`createBook` changes:**
 - Replace `ensureAdmin()` with `ensureAuthor()`
-- Auto-set `author_id` from `authorProfile.id`
+- **AUTHOR**: Auto-set `author_id` from `authorProfile.id` (ignore any `authorId` from input)
+- **ADMIN**: If `input.authorId` provided → use it (verify author exists). If not provided and ADMIN has `authorProfile` → use own. If not provided and no `authorProfile` → return error "Admin phai chon tac gia"
 - Use `generateUniqueSlug(supabase, 'books', slugify(title))`
 - Derive `is_premium = premiumMode === "PREMIUM"`
 - If `premiumMode === "FREE"` → force `book_price_cents = 0`
@@ -376,13 +379,13 @@ const createBookSchema = z.object({
 - Set `is_published = false` always (draft on create)
 
 **`updateBook` changes:**
-- Replace `ensureAdmin()` with `ensureBookOwner(bookId)`
+- Replace `ensureAdmin()` with `ensureBookOwner(bookId)` (ADMIN bypasses ownership)
 - Use `generateUniqueSlug(..., { excludeId: bookId })` when title changes
 - Derive `is_premium` from `premiumMode`
 - Remove `authorId` from updatable fields (immutable after create)
 
 **`deleteBook` changes:**
-- Replace `ensureAdmin()` with `ensureBookOwner(bookId)`
+- Replace `ensureAdmin()` with `ensureBookOwner(bookId)` (ADMIN bypasses ownership)
 - Before delete: `SELECT count(*) FROM purchases WHERE book_id = bookId AND status = 'COMPLETED'`
 - If count > 0 → `UPDATE books SET is_published = false` + return message "Sach da co luot mua, da chuyen ve trang thai an"
 - If count === 0 → hard delete (current behavior)
@@ -400,6 +403,7 @@ const createBookSchema = z.object({
 - Revalidate paths
 
 **New action `getAuthorAllBooks()`:**
+- **NOTE**: This action is defined in `authors.actions.ts` (Task 12), not here — listed for reference only
 - Call `ensureAuthor()`
 - Query `books` where `author_id = authorProfile.id` (no `is_published` filter)
 - Include `book_categories`, `author_profiles`, chapter count
@@ -542,9 +546,14 @@ export async function getCategoryBookCount(
   - Delete category
 - Revalidate paths
 
+**`createCategory` and `updateCategory` — use unique slugs:**
+- Replace `slugify(name)` with `generateUniqueSlug(supabase, 'categories', slugify(name))` in `createCategory`
+- Use `generateUniqueSlug(supabase, 'categories', slugify(name), { excludeId: categoryId })` in `updateCategory`
+
 ### Depends on
 
 - Task 1 (DB)
+- Task 4 (slug utility for `generateUniqueSlug`)
 
 ### Verification
 
@@ -896,6 +905,9 @@ Create all author-facing page routes and wire them to the new components.
 - Show badge per book: "Draft" (gray) / "Da xuat ban" (green)
 - Add "Quan ly chuong" link per book → `/author/books/{bookId}/chapters`
 - Add "Chinh sua" link per book → `/author/books/{bookId}/edit`
+
+**Assess `/author/my-books/page.tsx`**:
+- This page is redundant with the updated `/author/books/page.tsx` — either redirect it to `/author/books` or remove it
 
 **Modify `/author/edit/page.tsx`** & **`AuthorEditForm.tsx`**:
 - Add `social_links` fields to the form:
