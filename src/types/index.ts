@@ -195,19 +195,18 @@ export interface AuthorDashboardStats {
 /** User purchase with book info */
 export interface UserPurchase {
   id: string;
-  target_type: "BOOK" | "CHAPTER";
-  book_id: string | null;
-  chapter_id: string | null;
+  book_id: string;
   amount_cents: number;
   status: string;
   currency: string;
   created_at: string;
   books: {
+    id: string;
     title: string;
     slug: string;
-    cover_image_url?: string | null;
-    author_profiles?: { pen_name?: string | null } | Array<{ pen_name?: string | null }> | null;
-  } | null;
+    cover_image_url: string | null;
+    author_profiles: { pen_name: string } | null;
+  };
 }
 
 /** User reading progress with book/chapter info */
