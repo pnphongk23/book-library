@@ -93,8 +93,11 @@ export async function createChapter(
       data: { id: chapter.id },
       message: "Tạo chương thành công",
     };
-  } catch {
-    return { success: false, error: "Không thể tạo chương" };
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Không thể tạo chương",
+    };
   }
 }
 
@@ -342,5 +345,60 @@ export async function getChapterById(
     return { success: true, data: chapter };
   } catch {
     return { success: false, error: "Không thể lấy thông tin chương" };
+  }
+}
+
+export type AdjacentChapter = {
+  title: string;
+  slug: string;
+  is_premium: boolean;
+  is_free_preview: boolean;
+};
+
+export type AdjacentChapters = {
+  prev: AdjacentChapter | null;
+  next: AdjacentChapter | null;
+};
+
+export async function getAdjacentChapters(
+  bookId: string,
+  currentOrder: number,
+): Promise<ActionResult<AdjacentChapters>> {
+  try {
+    const supabase = await createSupabaseServer();
+
+    const [prevRes, nextRes] = await Promise.all([
+      supabase
+        .from("chapters")
+        .select("title, slug, is_premium, is_free_preview")
+        .eq("book_id", bookId)
+        .eq("is_published", true)
+        .lt("chapter_order", currentOrder)
+        .order("chapter_order", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from("chapters")
+        .select("title, slug, is_premium, is_free_preview")
+        .eq("book_id", bookId)
+        .eq("is_published", true)
+        .gt("chapter_order", currentOrder)
+        .order("chapter_order", { ascending: true })
+        .limit(1)
+        .maybeSingle(),
+    ]);
+
+    if (prevRes.error) throw new Error(prevRes.error.message);
+    if (nextRes.error) throw new Error(nextRes.error.message);
+
+    return {
+      success: true,
+      data: {
+        prev: prevRes.data as AdjacentChapter | null,
+        next: nextRes.data as AdjacentChapter | null,
+      },
+    };
+  } catch {
+    return { success: false, error: "Không thể lấy thông tin chương liền kề" };
   }
 }
