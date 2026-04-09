@@ -3,23 +3,32 @@ import PremiumPaywall from "@/components/premium/PremiumPaywall";
 type AccessGateBannerProps = {
   reason: string;
   bookId: string;
-  chapterId: string;
+  bookTitle: string;
+  bookDescription?: string | null;
+  priceCents: number;
+  freePreviewCount?: number;
   isLoggedIn: boolean;
+  currentPath: string;
 };
 
 export default function AccessGateBanner({
-  reason,
   bookId,
-  chapterId,
+  bookTitle,
+  bookDescription,
+  priceCents,
+  freePreviewCount,
   isLoggedIn,
+  currentPath,
 }: AccessGateBannerProps) {
   return (
     <PremiumPaywall
-      title="Chương này cần quyền truy cập premium"
-      reason={reason}
       bookId={bookId}
-      chapterId={chapterId}
+      bookTitle={bookTitle}
+      bookDescription={bookDescription}
+      priceCents={priceCents}
+      freePreviewCount={freePreviewCount}
       isLoggedIn={isLoggedIn}
+      currentPath={currentPath}
     />
   );
 }

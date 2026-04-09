@@ -1,53 +1,60 @@
-import { Lock } from "lucide-react";
+import { Lock, BookOpen } from "lucide-react";
 import Button from "@/components/ui/Button";
-import PurchaseCTAGroup from "@/components/premium/PurchaseCTAGroup";
+import PurchaseButton from "@/components/premium/PurchaseButton";
+import { formatPrice } from "@/lib/utils";
 
 type PremiumPaywallProps = {
-  title?: string;
-  reason?: string;
-  bookId?: string;
-  chapterId?: string;
-  isLoggedIn?: boolean;
+  bookId: string;
+  bookTitle: string;
+  bookDescription?: string | null;
+  priceCents: number;
+  freePreviewCount?: number;
+  isLoggedIn: boolean;
+  currentPath: string;
 };
 
 export function PremiumPaywall({
-  title = "Nội dung premium",
-  reason = "Bạn cần nâng cấp hoặc mua nội dung để tiếp tục đọc.",
   bookId,
-  chapterId,
-  isLoggedIn = false,
+  bookTitle,
+  bookDescription,
+  priceCents,
+  freePreviewCount,
+  isLoggedIn,
+  currentPath,
 }: PremiumPaywallProps) {
-  const buyHref = chapterId
-    ? `/checkout?type=chapter&id=${chapterId}`
-    : bookId
-      ? `/checkout?type=book&id=${bookId}`
-      : "/books";
-  const loginHref = `/auth/login?callbackUrl=${encodeURIComponent(buyHref)}`;
-
-  const checkoutHref = chapterId
-    ? `/checkout?type=chapter&id=${chapterId}`
-    : bookId
-      ? `/checkout?type=book&id=${bookId}`
-      : "/books";
-
-  const canReadNow = false;
-  const readHref = undefined;
+  const loginHref = `/auth/login?callbackUrl=${encodeURIComponent(currentPath)}`;
 
   return (
     <div className="mx-auto max-w-2xl rounded-2xl border border-violet-400/40 bg-gradient-to-br from-violet-900/30 to-cyan-900/20 p-8 backdrop-blur-xl">
       <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-500/20 text-violet-200">
         <Lock className="h-7 w-7" />
       </div>
-      <h2 className="text-center text-2xl font-semibold text-gray-100">{title}</h2>
-      <p className="mt-2 text-center text-gray-300">{reason}</p>
+
+      <h2 className="text-center text-2xl font-semibold text-gray-100">{bookTitle}</h2>
+
+      {bookDescription ? (
+        <p className="mt-2 line-clamp-3 text-center text-gray-300">{bookDescription}</p>
+      ) : null}
+
+      <div className="mt-4 text-center">
+        <span className="text-2xl font-bold text-amber-200">{formatPrice(priceCents)}</span>
+      </div>
+
+      {freePreviewCount && freePreviewCount > 0 ? (
+        <p className="mt-3 flex items-center justify-center gap-2 text-sm text-cyan-300">
+          <BookOpen className="h-4 w-4" />
+          Bạn có thể đọc thử {freePreviewCount} chương miễn phí trước khi mua
+        </p>
+      ) : null}
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-        {!isLoggedIn ? (
+        {isLoggedIn ? (
+          <PurchaseButton bookId={bookId} priceCents={priceCents} />
+        ) : (
           <Button href={loginHref} variant="secondary">
-            Đăng nhập để tiếp tục
+            Đăng nhập để mua
           </Button>
-        ) : null}
-        <PurchaseCTAGroup canReadNow={canReadNow} readHref={readHref} checkoutHref={checkoutHref} />
+        )}
       </div>
     </div>
   );
