@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { ensureAuthor, ensureBookOwner } from "@/lib/auth-helpers";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import { slugify } from "@/lib/utils";
+import { generateUniqueSlug, slugify } from "@/lib/utils";
 import type {
   ActionResult,
   BookDetail,
@@ -16,51 +17,24 @@ import type {
 import type { Book } from "@/types/database.types";
 
 const createBookSchema = z.object({
-  authorId: z.string().uuid("Thiếu thông tin tác giả"),
+  authorId: z.string().uuid().optional(), // ADMIN can specify; AUTHOR auto-set
   title: z.string().min(2, "Tiêu đề phải có ít nhất 2 ký tự"),
-  slug: z.string().optional(),
   description: z.string().optional(),
-  coverImageUrl: z.string().url("Ảnh bìa không hợp lệ").optional(),
+  coverImageUrl: z.string().url("Ảnh bìa không hợp lệ").optional().or(z.literal("")),
   formatType: z.enum(["PDF", "MARKDOWN", "MIXED"]),
   premiumMode: z.enum(["FREE", "PREMIUM"]).default("FREE"),
-  isPublished: z.boolean().default(false),
-  isPremium: z.boolean().default(false),
   bookPriceCents: z.number().int().min(0).optional(),
-  pdfFileUrl: z.string().url("Đường dẫn PDF không hợp lệ").optional(),
-  publishedAt: z.string().optional(),
+  pdfFileUrl: z.string().url("Đường dẫn PDF không hợp lệ").optional().or(z.literal("")),
   categoryIds: z.array(z.string().uuid()).optional(),
 });
 
-const updateBookSchema = createBookSchema.partial();
-
-async function ensureAdmin(): Promise<{ success: false; error: string } | null> {
-  const supabase = await createSupabaseServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { success: false, error: "Vui lòng đăng nhập" };
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (profile?.role !== "ADMIN") {
-    return { success: false, error: "Bạn không có quyền thực hiện thao tác này" };
-  }
-
-  return null;
-}
+const updateBookSchema = createBookSchema.omit({ authorId: true }).partial();
 
 export async function createBook(
   input: z.infer<typeof createBookSchema>,
 ): Promise<ActionResult<{ id: string }>> {
-  const permissionError = await ensureAdmin();
-  if (permissionError) return permissionError;
+  const authResult = await ensureAuthor();
+  if (!authResult.success) return authResult;
 
   const parsed = createBookSchema.safeParse(input);
   if (!parsed.success) {
@@ -68,24 +42,52 @@ export async function createBook(
   }
 
   try {
-    const supabase = await createSupabaseServer();
-    const slug = parsed.data.slug ? slugify(parsed.data.slug) : slugify(parsed.data.title);
+    const { authorProfile, supabase } = authResult.data;
+
+    // Determine author_id based on role
+    let authorId: string;
+    if (authorProfile) {
+      // AUTHOR: always use their own profile id (ignore any authorId input)
+      authorId = authorProfile.id;
+    } else {
+      // ADMIN bypass: authorProfile is null
+      if (parsed.data.authorId) {
+        authorId = parsed.data.authorId;
+      } else {
+        return { success: false, error: "Admin phải chọn tác giả" };
+      }
+    }
+
+    const slug = await generateUniqueSlug(supabase, "books", slugify(parsed.data.title));
+
+    // Derive is_premium and book_price_cents from premiumMode
+    const isPremium = parsed.data.premiumMode === "PREMIUM";
+    let bookPriceCents: number;
+    if (isPremium) {
+      if (!parsed.data.bookPriceCents || parsed.data.bookPriceCents <= 0) {
+        return { success: false, error: "Sách premium phải có giá lớn hơn 0" };
+      }
+      bookPriceCents = parsed.data.bookPriceCents;
+    } else {
+      // FREE mode: force price to 0
+      bookPriceCents = 0;
+    }
 
     const { data: book, error } = await supabase
       .from("books")
       .insert({
-        author_id: parsed.data.authorId,
+        author_id: authorId,
         title: parsed.data.title,
         slug,
         description: parsed.data.description ?? null,
-        cover_image_url: parsed.data.coverImageUrl ?? null,
+        cover_image_url: parsed.data.coverImageUrl || null,
         format_type: parsed.data.formatType,
         premium_mode: parsed.data.premiumMode,
-        is_published: parsed.data.isPublished,
-        is_premium: parsed.data.isPremium,
-        book_price_cents: parsed.data.bookPriceCents ?? null,
-        pdf_file_url: parsed.data.pdfFileUrl ?? null,
-        published_at: parsed.data.publishedAt ?? null,
+        is_published: false, // Always draft on create
+        is_premium: isPremium,
+        book_price_cents: bookPriceCents,
+        pdf_file_url: parsed.data.pdfFileUrl || null,
+        published_at: null,
       })
       .select("id, slug")
       .single();
@@ -94,7 +96,7 @@ export async function createBook(
 
     if (parsed.data.categoryIds?.length && book) {
       await supabase.from("book_categories").insert(
-        parsed.data.categoryIds.map((categoryId) => ({
+        parsed.data.categoryIds.map((categoryId: string) => ({
           book_id: book.id,
           category_id: categoryId,
         })),
@@ -102,6 +104,7 @@ export async function createBook(
     }
 
     revalidatePath("/admin/books");
+    revalidatePath("/author/books");
     revalidatePath("/books");
     revalidatePath(`/books/${book.slug}`);
     revalidatePath("/");
@@ -120,8 +123,8 @@ export async function updateBook(
   bookId: string,
   input: z.infer<typeof updateBookSchema>,
 ): Promise<ActionResult<{ id: string }>> {
-  const permissionError = await ensureAdmin();
-  if (permissionError) return permissionError;
+  const authResult = await ensureBookOwner(bookId);
+  if (!authResult.success) return authResult;
 
   const parsed = updateBookSchema.safeParse(input);
   if (!parsed.success) {
@@ -132,34 +135,45 @@ export async function updateBook(
   }
 
   try {
-    const supabase = await createSupabaseServer();
+    const { book: currentBook, supabase } = authResult.data;
     const data = parsed.data;
-
-    const { data: currentBook, error: currentBookError } = await supabase
-      .from("books")
-      .select("slug")
-      .eq("id", bookId)
-      .single();
-
-    if (currentBookError || !currentBook) {
-      return { success: false, error: "Không tìm thấy sách" };
-    }
 
     const updatePayload: Record<string, unknown> = {
       updated_at: new Date().toISOString(),
     };
-    if (data.title !== undefined) updatePayload.title = data.title;
-    if (data.slug !== undefined) updatePayload.slug = slugify(data.slug);
-    else if (data.title) updatePayload.slug = slugify(data.title);
+
+    if (data.title !== undefined) {
+      updatePayload.title = data.title;
+      // Re-generate slug when title changes
+      updatePayload.slug = await generateUniqueSlug(
+        supabase,
+        "books",
+        slugify(data.title),
+        { excludeId: bookId },
+      );
+    }
+
     if (data.description !== undefined) updatePayload.description = data.description;
-    if (data.coverImageUrl !== undefined) updatePayload.cover_image_url = data.coverImageUrl;
+    if (data.coverImageUrl !== undefined) updatePayload.cover_image_url = data.coverImageUrl || null;
     if (data.formatType !== undefined) updatePayload.format_type = data.formatType;
-    if (data.premiumMode !== undefined) updatePayload.premium_mode = data.premiumMode;
-    if (data.isPublished !== undefined) updatePayload.is_published = data.isPublished;
-    if (data.isPremium !== undefined) updatePayload.is_premium = data.isPremium;
-    if (data.bookPriceCents !== undefined) updatePayload.book_price_cents = data.bookPriceCents;
-    if (data.pdfFileUrl !== undefined) updatePayload.pdf_file_url = data.pdfFileUrl;
-    if (data.authorId !== undefined) updatePayload.author_id = data.authorId;
+
+    if (data.premiumMode !== undefined) {
+      updatePayload.premium_mode = data.premiumMode;
+      const isPremium = data.premiumMode === "PREMIUM";
+      updatePayload.is_premium = isPremium;
+      if (!isPremium) {
+        // FREE mode: force price to 0
+        updatePayload.book_price_cents = 0;
+      } else if (data.bookPriceCents !== undefined) {
+        updatePayload.book_price_cents = data.bookPriceCents;
+      }
+    } else if (data.bookPriceCents !== undefined) {
+      updatePayload.book_price_cents = data.bookPriceCents;
+    }
+
+    if (data.pdfFileUrl !== undefined) updatePayload.pdf_file_url = data.pdfFileUrl || null;
+
+    // authorId is intentionally excluded from updatePayload (immutable)
 
     const { data: updatedBook, error } = await supabase
       .from("books")
@@ -177,7 +191,7 @@ export async function updateBook(
       await supabase.from("book_categories").delete().eq("book_id", bookId);
       if (data.categoryIds.length > 0) {
         await supabase.from("book_categories").insert(
-          data.categoryIds.map((categoryId) => ({
+          data.categoryIds.map((categoryId: string) => ({
             book_id: bookId,
             category_id: categoryId,
           })),
@@ -186,6 +200,7 @@ export async function updateBook(
     }
 
     revalidatePath("/admin/books");
+    revalidatePath("/author/books");
     revalidatePath("/books");
     revalidatePath(`/books/${currentBook.slug}`);
     revalidatePath(`/books/${updatedBook.slug}`);
@@ -202,28 +217,50 @@ export async function updateBook(
 }
 
 export async function deleteBook(bookId: string): Promise<ActionResult<{ id: string }>> {
-  const permissionError = await ensureAdmin();
-  if (permissionError) return permissionError;
+  const authResult = await ensureBookOwner(bookId);
+  if (!authResult.success) return authResult;
 
   try {
-    const supabase = await createSupabaseServer();
-    const { data: book, error: bookError } = await supabase
-      .from("books")
-      .select("id, slug")
-      .eq("id", bookId)
-      .single();
+    const { book, supabase } = authResult.data;
 
-    if (bookError || !book) {
-      return { success: false, error: "Không tìm thấy sách" };
+    // Count completed purchases to decide soft vs hard delete
+    const { count } = await supabase
+      .from("purchases")
+      .select("*", { count: "exact", head: true })
+      .eq("book_id", bookId)
+      .eq("status", "COMPLETED");
+
+    if ((count ?? 0) > 0) {
+      // Soft delete: unpublish instead of deleting
+      const { error } = await supabase
+        .from("books")
+        .update({ is_published: false, updated_at: new Date().toISOString() })
+        .eq("id", bookId);
+
+      if (error) throw new Error(error.message);
+
+      revalidatePath("/admin/books");
+      revalidatePath("/author/books");
+      revalidatePath("/books");
+      revalidatePath(`/books/${book.slug}`);
+      revalidatePath("/");
+
+      return {
+        success: true,
+        data: { id: bookId },
+        message: "Sách đã có lượt mua, đã chuyển về trạng thái ẩn",
+      };
     }
 
+    // Hard delete
     const { error } = await supabase.from("books").delete().eq("id", bookId);
 
     if (error) throw new Error(error.message);
 
     revalidatePath("/admin/books");
+    revalidatePath("/author/books");
     revalidatePath("/books");
-    revalidatePath(`/books/${book.slug}`);
+    revalidatePath(`/books/${(book as Book).slug}`);
     revalidatePath("/");
 
     return {
@@ -233,6 +270,63 @@ export async function deleteBook(bookId: string): Promise<ActionResult<{ id: str
     };
   } catch {
     return { success: false, error: "Không thể xóa sách" };
+  }
+}
+
+export async function togglePublishBook(
+  bookId: string,
+): Promise<ActionResult<{ id: string; is_published: boolean }>> {
+  const authResult = await ensureBookOwner(bookId);
+  if (!authResult.success) return authResult;
+
+  try {
+    const { book, supabase } = authResult.data;
+    const currentlyPublished = (book as Book).is_published;
+
+    const updatePayload: Record<string, unknown> = {
+      updated_at: new Date().toISOString(),
+    };
+
+    if (!currentlyPublished) {
+      // Publishing: validate that at least 1 chapter exists
+      const { count } = await supabase
+        .from("chapters")
+        .select("*", { count: "exact", head: true })
+        .eq("book_id", bookId);
+
+      if ((count ?? 0) === 0) {
+        return { success: false, error: "Sách cần có ít nhất 1 chương trước khi xuất bản" };
+      }
+
+      updatePayload.is_published = true;
+      updatePayload.published_at = new Date().toISOString();
+    } else {
+      // Unpublishing
+      updatePayload.is_published = false;
+    }
+
+    const { error } = await supabase
+      .from("books")
+      .update(updatePayload)
+      .eq("id", bookId);
+
+    if (error) throw new Error(error.message);
+
+    const newState = !currentlyPublished;
+
+    revalidatePath("/admin/books");
+    revalidatePath("/author/books");
+    revalidatePath("/books");
+    revalidatePath(`/books/${(book as Book).slug}`);
+    revalidatePath("/");
+
+    return {
+      success: true,
+      data: { id: bookId, is_published: newState },
+      message: newState ? "Xuất bản sách thành công" : "Đã ẩn sách",
+    };
+  } catch {
+    return { success: false, error: "Không thể thay đổi trạng thái xuất bản" };
   }
 }
 
