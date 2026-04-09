@@ -383,26 +383,41 @@ export async function getBookDetailBySlug(
   try {
     const supabase = await createSupabaseServer();
 
-    const { data, error } = await supabase
+    const { data: book, error: bookError } = await supabase
       .from("books")
       .select(
         `id, title, slug, description, cover_image_url, format_type, premium_mode,
          is_published, is_premium, book_price_cents, published_at, created_at,
          author_profiles(id, pen_name, bio, avatar_url, user_id),
          book_categories(categories(name, slug)),
-         chapters(id, title, slug, chapter_order, is_published, is_premium, is_free_preview),
          reviews(id, rating, title, content, created_at, profiles(name, avatar_url))`,
       )
       .eq("slug", slug)
       .eq("is_published", true)
-      .order("chapter_order", { referencedTable: "chapters", ascending: true })
       .single();
 
-    if (error || !data) {
+    if (bookError || !book) {
       return { success: false, error: "Không tìm thấy sách" };
     }
 
-    return { success: true, data: data as unknown as BookDetail };
+    const { data: chapters, error: chaptersError } = await supabase
+      .from("chapters")
+      .select("id, title, slug, chapter_order, is_published, is_premium, is_free_preview")
+      .eq("book_id", book.id)
+      .eq("is_published", true)
+      .order("chapter_order", { ascending: true });
+
+    if (chaptersError) {
+      return { success: false, error: "Không thể lấy danh sách chương" };
+    }
+
+    return {
+      success: true,
+      data: {
+        ...(book as unknown as BookDetail),
+        chapters: (chapters ?? []) as BookDetail["chapters"],
+      },
+    };
   } catch {
     return { success: false, error: "Không thể lấy thông tin sách" };
   }

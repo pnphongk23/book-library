@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phong Pham - IT Student Portfolio</title>
+    <!-- Modern Typography: Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Khai báo CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="glass-header">
+        <div class="header-container">
+            <h1>Phong Pham</h1>
+            <nav>
+                <ul>
+                    <li><a href="#home">Trang chủ</a></li>
+                    <li><a href="#about">Giới thiệu</a></li>
+                    <li><a href="#projects">Dự án</a></li>
+                    <li><a href="#hobbies-sec">Sở thích</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Trang Chủ: Semantic Section -->
+        <section id="home" class="section fade-in">
+            <div class="profile-card">
+                <div class="avatar-wrapper">
+                    <img src="images/avatar.png" alt="Avatar Sinh Viên" class="avatar">
+                    <div class="avatar-glow"></div>
+                </div>
+                <div class="info">
+                    <div class="badge">IT Student Portfolio</div>
+                    <h2>Thông Tin Cá Nhân</h2>
+                    <p><strong>Họ và tên:</strong> Phạm Như Phong</p>
+                    <p><strong>Mã SV:</strong> K23DTCN385</p>
+                    <p><strong>Ngày sinh:</strong> 01/01/200X</p>
+                    <p><strong>Lớp:</strong> D23TXCN07-K</p>
+                    <p><strong>Trường:</strong> Học viện Bưu chính Viễn thông</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Giới thiệu định hướng: Viết chuyên nghiệp -->
+        <section id="about" class="section slide-up">
+            <h2>Giới thiệu & Định hướng</h2>
+            <div class="content-box">
+                <p>Xin chào, tôi là một sinh viên đam mê Công nghệ Thông tin tại Học viện Công nghệ Bưu chính Viễn thông. Trong suốt quá trình học tập, tôi luôn nỗ lực trau dồi kiến thức nền tảng vững chắc và liên tục cập nhật các xu hướng công nghệ mới để phục vụ cho việc phát triển phần mềm.</p>
+                <p><strong>Định hướng tương lai:</strong> Trở thành một Kỹ sư Phần mềm (Software Engineer) chuyên nghiệp. Mục tiêu trước mắt của tôi là nắm vững kiến trúc hệ thống và có khả năng xây dựng các ứng dụng với hiệu năng cao, bảo mật và đáp ứng tốt nhu cầu thực tiễn của người dùng.</p>
+            </div>
+        </section>
+
+        <!-- Danh sách dự án: Focus duy nhất dự án Book Library -->
+        <section id="projects" class="section slide-up delay-1">
+            <h2>Dự án nổi bật</h2>
+            <div class="project-grid">
+                <div class="project-item">
+                    <h3>📚 Hệ thống Quản lý Thư viện eBook (Book Library)</h3>
+                    <p>Đây là dự án trọng điểm mà tôi đang xây dựng. Một nền tảng thư viện số toàn diện giúp sinh viên dễ dàng tra cứu, trải nghiệm đọc sách điện tử và quản lý tài liệu học tập một cách trực quan, hiện đại.</p>
+                    <span class="tag">Đang phát triển</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sở thích và Tương tác JS -->
+        <section id="hobbies-sec" class="section slide-up delay-2">
+            <h2>Sở thích cá nhân</h2>
+            <p>Bên cạnh việc lập trình, tôi cũng duy trì một số thói quen nhằm cân bằng cuộc sống và nuôi dưỡng sự sáng tạo. Vui lòng thao tác qua nút dưới đây để xem thông tin chi tiết:</p>
+            <button id="btn-show-hobbies" class="btn">Hiển thị Sở thích</button>
+            
+            <div id="hobbies-list" class="hidden-box">
+                <ul class="hobby-items">
+                    <li>💻 <strong>Nghiên cứu công nghệ:</strong> Đọc blog kỹ thuật và phân tích mã nguồn mở để học hỏi giải pháp mới.</li>
+                    <li>📚 <strong>Đọc sách chuyên ngành:</strong> Ưu tiên các ấn phẩm về Clean Code và tư duy thiết kế hệ thống.</li>
+                    <li>🎧 <strong>Nghe nhạc thư giãn:</strong> Thưởng thức âm thanh không lời để tăng cường sự tập trung khi làm việc.</li>
+                    <li>☕ <strong>Tham gia cộng đồng:</strong> Giao lưu và trao đổi kinh nghiệm cùng cộng đồng lập trình viên tại các không gian thảo luận chuyên môn.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Phát triển bởi Phạm Như Phong &copy; 2026. Website Cá Nhân Học viện Bưu chính Viễn thông.</p>
+    </footer>
+
+    <!-- Khai báo gắn kết JavaSript xử lý DOM -->
+    <script src="script.js"></script>
+</body>
+</html>

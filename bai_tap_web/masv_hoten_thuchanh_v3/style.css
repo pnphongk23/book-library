@@ -1,0 +1,193 @@
+/* =========================================
+   WEB 2.0 THEME (CIRCA 2010)
+   - Gradients khắp mọi nơi
+   - Nút nhấn bóng bẩy (Glossy Button)
+   - Bo góc (border-radius) lớn
+   - Đổ bóng (box-shadow) rõ rệt
+   ========================================= */
+
+   body {
+    /* Typcical 2010 fonts */
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background-color: #e9eaed; /* Nền xám nhạt kiểu Facebook đời đầu */
+    color: #333333;
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+}
+
+#wrapper {
+    width: 960px; /* Chiều rộng kinh điển 960 grid */
+    margin: 20px auto;
+    background: #ffffff;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+    border-radius: 8px; /* Bo góc mạnh ở mép trang */
+}
+
+/* ================= HEADER BÓNG BẨY ================= */
+#header {
+    background: linear-gradient(to bottom, #4a90e2 0%, #003366 100%);
+    color: #ffffff;
+    padding: 30px 30px;
+    position: relative;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom: 5px solid #f39c12; /* Vạch cam ngang siêu đặc trưng Web 2.0 */
+}
+
+.logo {
+    font-size: 34px;
+    font-weight: bold;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.8); /* Bóng chữ tạo độ nổi */
+}
+
+/* ================= THANH ĐIỀU HƯỚNG ================= */
+#top-nav {
+    position: absolute;
+    bottom: 0;
+    right: 30px;
+}
+
+#top-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+#top-nav li {
+    display: inline-block;
+    margin-left: 5px;
+}
+
+#top-nav a {
+    display: block;
+    padding: 10px 20px;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: bold;
+    /* Gradient tab */
+    background: linear-gradient(to bottom, #5ba4e5 0%, #1a528e 100%);
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    border: 1px solid #002244;
+    border-bottom: none;
+    text-shadow: 0 -1px 0 rgba(0,0,0,0.5); /* Chữ chìm xuống */
+}
+
+#top-nav a:hover {
+    background: linear-gradient(to bottom, #72b2e8 0%, #2b6197 100%);
+    color: #ffcc00;
+}
+
+/* ================= NỘI DUNG CHÍNH ================= */
+#content {
+    padding: 30px;
+}
+
+.box {
+    background: #fdfdfd;
+    border: 1px solid #cccccc;
+    border-radius: 5px;
+    padding: 20px;
+    margin-bottom: 20px;
+    /* Hiệu ứng inset viền trắng bên trong Box */
+    box-shadow: inset 0 1px 0 #ffffff, 0 1px 3px rgba(0,0,0,0.1);
+}
+
+h2 {
+    color: #003366;
+    border-bottom: 1px dotted #cccccc;
+    padding-bottom: 10px;
+    margin-top: 0;
+    font-size: 24px;
+}
+
+h3 {
+    color: #e67e22;
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+
+/* ================= PROFILE LAYOUT ================= */
+.profile-wrap {
+    display: flex;
+    gap: 25px;
+}
+
+.avatar-img {
+    width: 150px;
+    height: 150px;
+    border: 5px solid #ffffff; /* Khung ảnh Polaroid */
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    border-radius: 3px;
+    object-fit: cover;
+}
+
+.profile-text p, .box p {
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+ul.styled-list {
+    list-style-type: none;
+    margin-left: 0;
+    padding-left: 0;
+}
+ul.styled-list li {
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><circle cx="5" cy="5" r="3" fill="%234a90e2"/></svg>') no-repeat left center;
+    padding-left: 15px;
+    margin-bottom: 8px;
+}
+
+/* ================= NÚT BẤM GLOSSY (BÓNG BẨY 3D) ================= */
+.button-wrap {
+    margin: 15px 0;
+}
+
+.glossy-btn {
+    background: linear-gradient(to bottom, #fef178 0%, #f39c12 100%);
+    border: 1px solid #d68910;
+    border-radius: 20px; /* Biểu tượng Web 2.0: Nút viền tròn */
+    padding: 10px 25px;
+    color: #333333;
+    font-weight: bold;
+    font-size: 14px;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+    /* Bóng đổ bên ngoài + bóng trắng đổ hắt vào bên trong tạo độ nổi kính */
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 2px 4px rgba(0,0,0,0.2);
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.glossy-btn:hover {
+    background: linear-gradient(to bottom, #fdf59f 0%, #f5b041 100%);
+}
+
+.glossy-btn:active {
+    background: linear-gradient(to bottom, #d68910 0%, #f39c12 100%);
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.3), 0 1px 1px rgba(255,255,255,0.5);
+    text-shadow: none;
+}
+
+/* ================= SỞ THÍCH ================= */
+.hidden {
+    display: none;
+}
+
+.hidden.visible {
+    display: block;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px dashed #dddddd;
+}
+
+/* ================= FOOTER ================= */
+#footer {
+    background: linear-gradient(to bottom, #333333 0%, #111111 100%);
+    color: #cccccc;
+    text-align: center;
+    padding: 20px;
+    font-size: 13px;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}

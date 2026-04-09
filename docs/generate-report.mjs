@@ -151,10 +151,10 @@ function taskAssignmentPage() {
   });
 
   const members = [
-    { name: "Nguyễn Văn A", role: "Frontend Developer", task: "Xây dựng giao diện client: trang chủ, trang duyệt sách, trang chi tiết sách, trang đọc sách online (PDF/Markdown reader), responsive dark theme." },
-    { name: "Nguyễn Văn B", role: "Backend Developer", task: "Xây dựng Server Actions, API Routes cho CRUD sách/chương/danh mục, tìm kiếm, phân trang. Thiết kế schema Supabase PostgreSQL và migration." },
-    { name: "Nguyễn Văn C", role: "Auth & Premium", task: "Triển khai Supabase Auth (đăng ký/đăng nhập/phân quyền RBAC), middleware bảo vệ route, hệ thống premium gating và logic mua sách/chương." },
-    { name: "Nguyễn Văn D", role: "Admin & Deployment", task: "Xây dựng Admin Dashboard: quản lý sách, chương, danh mục, người dùng. Thiết kế Supabase Storage cho upload ảnh bìa và file PDF. Triển khai và kiểm thử." },
+    { name: "Nguyễn Văn A", role: "Giao diện người dùng", task: "Xây dựng các trang giao diện phía người dùng: trang chủ, trang duyệt sách, trang chi tiết sách, trang đọc sách trực tuyến (hỗ trợ PDF và Markdown). Thiết kế giao diện theo phong cách tối, tương thích nhiều kích thước màn hình." },
+    { name: "Nguyễn Văn B", role: "Xử lý dữ liệu", task: "Xây dựng phần xử lý phía server: các chức năng thêm, sửa, xóa sách, chương và danh mục. Xây dựng tính năng tìm kiếm và phân trang. Thiết kế cơ sở dữ liệu PostgreSQL." },
+    { name: "Nguyễn Văn C", role: "Tài khoản và thanh toán", task: "Xây dựng chức năng đăng ký, đăng nhập, phân quyền người dùng theo vai trò. Bảo vệ các trang cần đăng nhập. Xây dựng hệ thống mua nội dung trả phí theo sách hoặc theo chương." },
+    { name: "Nguyễn Văn D", role: "Quản trị và triển khai", task: "Xây dựng trang quản trị: quản lý sách, chương, danh mục, người dùng. Xây dựng chức năng tải lên ảnh bìa và file PDF. Triển khai hệ thống lên server và kiểm thử." },
   ];
 
   const dataRows = members.map((m, i) =>
@@ -773,30 +773,28 @@ function chapter5() {
     heading1("V. KẾT LUẬN"),
 
     heading2("5.1. Tổng kết"),
-    para("Qua quá trình thực hiện bài tập lớn, nhóm đã hoàn thành việc phân tích, thiết kế và triển khai hệ thống quản lý thư viện sách e-book đáp ứng đa số yêu cầu đặt ra ban đầu. Hệ thống được xây dựng theo mô hình MVC trên nền tảng Next.js và PostgreSQL."),
-    para("Các kết quả đạt được:"),
-    bullet("Hệ thống hoàn chỉnh với hơn 10 module chức năng hoạt động ổn định."),
-    bullet("Giao diện responsive, hỗ trợ chế độ tối."),
-    bullet("Kiến trúc MVC rõ ràng, dễ bảo trì và mở rộng."),
-    bullet("Bảo mật đa lớp: xác thực, RLS tại tầng CSDL, middleware bảo vệ trang."),
+    para("Qua quá trình thực hiện bài tập lớn môn Lập trình Web, nhóm đã hoàn thành việc xây dựng hệ thống quản lý thư viện sách e-book với đầy đủ các chức năng chính đã đề ra. Hệ thống gồm hai phần: trang dành cho người dùng (Client) và trang quản trị (Admin), được phát triển theo mô hình MVC."),
+    para("Về phía người dùng, hệ thống cho phép duyệt sách, tìm kiếm theo từ khóa và danh mục, đọc sách trực tuyến với hai định dạng PDF và Markdown, đánh giá sách cũng như theo dõi tác giả yêu thích. Người dùng còn có thể mua nội dung trả phí theo sách hoặc theo từng chương."),
+    para("Về phía quản trị, Admin có thể quản lý toàn bộ sách, chương, danh mục, người dùng và các giao dịch mua. Trang dashboard cung cấp số liệu thống kê tổng quan cho quản trị viên."),
+    para("Nhìn chung, hệ thống đã đáp ứng được phần lớn yêu cầu ban đầu. Kiến trúc MVC giúp tách biệt rõ giữa giao diện, xử lý logic và dữ liệu, tạo thuận lợi cho việc bảo trì sau này. Giao diện được thiết kế theo phong cách tối (dark theme) và tương thích với nhiều kích thước màn hình."),
 
     heading2("5.2. Bài học kinh nghiệm"),
-    bullet("Lập kế hoạch thiết kế database cẩn thận trước khi code giúp giảm thiểu refactoring."),
-    bullet("Server Actions giúp đơn giản hóa việc xử lý logic nghiệp vụ so với viết API riêng."),
-    bullet("PostgreSQL với Row Level Security giúp kiểm soát quyền truy cập dữ liệu hiệu quả."),
-    bullet("TypeScript strict mode phát hiện lỗi sớm, giảm lỗi khi chạy thực tế."),
-    bullet("Tailwind CSS kết hợp shadcn/ui giúp xây dựng giao diện nhanh."),
-    bullet("Phân công rõ ràng theo module giúp làm việc nhóm hiệu quả."),
+    para("Trong quá trình thực hiện đồ án, nhóm đã rút ra được một số bài học quan trọng:"),
+    bullet("Việc thiết kế cơ sở dữ liệu kỹ lưỡng ngay từ đầu giúp hạn chế phải sửa lại cấu trúc về sau. Nhóm nhận thấy nếu bỏ qua bước này, việc thay đổi schema sau khi đã viết code sẽ mất rất nhiều thời gian."),
+    bullet("Phân quyền dữ liệu ngay tại tầng cơ sở dữ liệu là cách làm an toàn và hiệu quả hơn so với chỉ kiểm tra ở tầng ứng dụng."),
+    bullet("Sử dụng TypeScript thay vì JavaScript thuần giúp nhóm phát hiện lỗi ngay khi viết code, giảm đáng kể số lỗi phát sinh lúc chạy thử."),
+    bullet("Tận dụng các thư viện giao diện có sẵn giúp đẩy nhanh tiến độ xây dựng phần hiển thị, để nhóm có thêm thời gian tập trung vào các chức năng nghiệp vụ."),
+    bullet("Phân công công việc theo từng module riêng biệt giúp các thành viên làm việc song song mà ít xung đột code."),
 
     heading2("5.3. Hướng phát triển"),
-    para("Để nâng cấp hệ thống lên phiên bản production-ready, nhóm đề xuất các hướng phát triển:"),
-    bullet("Tích hợp cổng thanh toán thực tế (Stripe, VNPay) thay thế mock payment."),
-    bullet("AI Recommendation Engine: gợi ý sách dựa trên hành vi đọc, sở thích, collaborative filtering."),
-    bullet("Hệ thống thông báo real-time cho người dùng."),
-    bullet("Đọc offline với Service Worker, đồng bộ khi có mạng."),
-    bullet("Hỗ trợ thêm định dạng EPUB."),
-    bullet("Triển khai CI/CD pipeline và bộ test tự động."),
-    bullet("Phát triển ứng dụng di động sử dụng cùng backend."),
+    para("Mặc dù hệ thống đã hoạt động ổn định với các chức năng cốt lõi, nhóm nhận thấy vẫn còn nhiều điểm có thể cải thiện trong tương lai:"),
+    bullet("Tích hợp cổng thanh toán thực tế thay cho chế độ mô phỏng hiện tại, giúp hệ thống có thể sử dụng được trong thực tế."),
+    bullet("Xây dựng tính năng gợi ý sách dựa trên sở thích và lịch sử đọc của người dùng."),
+    bullet("Thêm chức năng thông báo để người dùng biết khi có sách mới hoặc tác giả đăng tải nội dung."),
+    bullet("Hỗ trợ đọc sách khi không có kết nối mạng và tự động đồng bộ dữ liệu khi có mạng trở lại."),
+    bullet("Mở rộng hỗ trợ thêm định dạng sách EPUB bên cạnh PDF và Markdown."),
+    bullet("Xây dựng quy trình kiểm thử tự động để đảm bảo chất lượng khi bổ sung tính năng mới."),
+    bullet("Phát triển thêm ứng dụng di động để người dùng có thể đọc sách trên điện thoại."),
     pageBreak(),
   ];
 }
@@ -839,6 +837,23 @@ async function main() {
           paragraph: { spacing: { line: LINE_SPACING } },
         },
       },
+      paragraphStyles: [
+        {
+          id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true,
+          run: { size: 32, bold: true, font: FONT },
+          paragraph: { spacing: { before: 360, after: 200 }, outlineLevel: 0 },
+        },
+        {
+          id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true,
+          run: { size: 28, bold: true, font: FONT },
+          paragraph: { spacing: { before: 240, after: 160 }, outlineLevel: 1 },
+        },
+        {
+          id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", quickFormat: true,
+          run: { size: FONT_SIZE, bold: true, font: FONT },
+          paragraph: { spacing: { before: 200, after: 120 }, outlineLevel: 2 },
+        },
+      ],
     },
     numbering: {
       config: [{

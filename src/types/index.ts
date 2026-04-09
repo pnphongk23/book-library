@@ -213,6 +213,12 @@ export interface UserReadingProgress {
   chapters: { title: string; slug: string } | null;
 }
 
+export interface ChapterReadingProgress {
+  id: string;
+  percent: number;
+  last_read_at: string;
+}
+
 /** Admin dashboard aggregated stats */
 export interface AdminDashboardStats {
   total_books: number;
