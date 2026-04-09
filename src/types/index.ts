@@ -202,7 +202,12 @@ export interface UserPurchase {
   status: string;
   currency: string;
   created_at: string;
-  books: { title: string; slug: string } | null;
+  books: {
+    title: string;
+    slug: string;
+    cover_image_url?: string | null;
+    author_profiles?: { pen_name?: string | null } | Array<{ pen_name?: string | null }> | null;
+  } | null;
 }
 
 /** User reading progress with book/chapter info */
