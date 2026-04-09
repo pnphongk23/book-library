@@ -2,12 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBookDetailBySlug } from "@/server/actions/books.actions";
-import { getCheckoutSummary } from "@/server/actions/purchases.actions";
+import { hasUserPurchasedBook } from "@/server/actions/purchases.actions";
 import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
+import Button from "@/components/ui/Button";
 import ReviewList from "@/components/books/ReviewList";
 import ReviewForm from "@/components/books/ReviewForm";
-import PurchaseCTAGroup from "@/components/premium/PurchaseCTAGroup";
+import PurchaseButton from "@/components/premium/PurchaseButton";
 import { formatDate, formatPrice } from "@/lib/utils";
 
 type BookDetailPageProps = {
@@ -25,11 +26,8 @@ export default async function BookDetailPage({ params }: BookDetailPageProps) {
   const reviews = book.reviews ?? [];
   const author = book.author_profiles;
 
-  const checkoutSummaryResult = await getCheckoutSummary("BOOK", book.id);
-  const isOwned = checkoutSummaryResult.success ? checkoutSummaryResult.data.isAlreadyOwned : false;
-  const requiresPurchase = checkoutSummaryResult.success
-    ? checkoutSummaryResult.data.requiresPurchase
-    : Boolean(book.is_premium);
+  const isOwned = await hasUserPurchasedBook(book.id);
+  const requiresPurchase = Boolean(book.is_premium) && !isOwned;
 
   return (
     <div className="space-y-10">
@@ -71,11 +69,13 @@ export default async function BookDetailPage({ params }: BookDetailPageProps) {
           </div>
 
           <div className="mt-6">
-            <PurchaseCTAGroup
-              canReadNow={!requiresPurchase}
-              readHref={chapters[0] ? `/read/${book.slug}/${chapters[0].slug}` : `/books/${book.slug}`}
-              checkoutHref={`/checkout?type=book&id=${book.id}`}
-            />
+            {requiresPurchase ? (
+              <PurchaseButton bookId={book.id} priceCents={book.book_price_cents ?? 0} />
+            ) : (
+              <Button href={chapters[0] ? `/read/${book.slug}/${chapters[0].slug}` : `/books/${book.slug}`}>
+                {isOwned ? "Tiếp tục đọc" : "Đọc ngay"}
+              </Button>
+            )}
           </div>
         </Card>
       </section>
@@ -94,7 +94,6 @@ export default async function BookDetailPage({ params }: BookDetailPageProps) {
               >
                 <div>
                   <p className="font-medium text-gray-100">Chương {chapter.chapter_order}: {chapter.title}</p>
-                  <p className="text-sm text-gray-400">Slug: {chapter.slug}</p>
                 </div>
                 <div className="flex gap-2">
                   {chapter.is_free_preview ? <Badge variant="free">Xem trước</Badge> : null}

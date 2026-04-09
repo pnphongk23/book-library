@@ -8,6 +8,7 @@ import Card from "@/components/ui/Card";
 import ReaderTopBar from "@/components/reader/ReaderTopBar";
 import AccessGateBanner from "@/components/premium/AccessGateBanner";
 import SaveProgressButton from "./save-progress-button";
+import { createSupabaseServer } from "@/lib/supabase/server";
 
 type ReaderPageProps = {
   params: Promise<{ bookSlug: string; chapterSlug: string }>;
@@ -25,6 +26,19 @@ export default async function ReaderPage({ params }: ReaderPageProps) {
   const access = await checkChapterAccess(userId, chapter.id);
   const book = chapter.books;
 
+  // Count free preview chapters for paywall info
+  let freePreviewCount = 0;
+  if (!access.allowed) {
+    const supabase = await createSupabaseServer();
+    const { count } = await supabase
+      .from("chapters")
+      .select("id", { count: "exact", head: true })
+      .eq("book_id", book.id)
+      .eq("is_free_preview", true)
+      .eq("is_published", true);
+    freePreviewCount = count ?? 0;
+  }
+
   return (
     <div className="space-y-6">
       <ReaderTopBar
@@ -36,10 +50,14 @@ export default async function ReaderPage({ params }: ReaderPageProps) {
 
       {!access.allowed ? (
         <AccessGateBanner
-          reason={access.reason || "Bạn chưa có quyền đọc chương này."}
+          reason={access.reason}
           bookId={book.id}
-          chapterId={chapter.id}
+          bookTitle={book.title}
+          bookDescription={null}
+          priceCents={book.is_premium ? (book as unknown as { book_price_cents: number | null }).book_price_cents ?? 0 : 0}
+          freePreviewCount={freePreviewCount}
           isLoggedIn={Boolean(userId)}
+          currentPath={`/read/${bookSlug}/${chapterSlug}`}
         />
       ) : chapter.content_markdown ? (
         <>
