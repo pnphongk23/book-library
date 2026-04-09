@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { ensureBookOwner } from "@/lib/auth-helpers";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import { slugify } from "@/lib/utils";
+import { generateUniqueSlug, slugify } from "@/lib/utils";
 import type { ActionResult, ChapterContent, ChapterListItem } from "@/types";
 import type { Book, Chapter } from "@/types/database.types";
 
@@ -16,75 +17,73 @@ async function getBookSlugById(bookId: string): Promise<string | null> {
 
 const createChapterSchema = z.object({
   title: z.string().min(2, "Tiêu đề chương phải có ít nhất 2 ký tự"),
-  slug: z.string().optional(),
-  chapterOrder: z.number().int().min(1, "Thứ tự chương phải >= 1"),
+  chapterOrder: z.number().int().min(1).optional(), // auto-calculate if omitted
   contentMarkdown: z.string().optional(),
-  pdfFileUrl: z.string().url("Đường dẫn PDF không hợp lệ").optional(),
-  isPublished: z.boolean().default(false),
+  pdfFileUrl: z.string().url("Đường dẫn PDF không hợp lệ").optional().or(z.literal("")),
   isFreePreview: z.boolean().default(false),
-  isPremium: z.boolean().default(false),
-  chapterPriceCents: z.number().int().min(0).optional(),
 });
 
 const updateChapterSchema = createChapterSchema.partial();
-
-async function ensureAdmin(): Promise<{ success: false; error: string } | null> {
-  const supabase = await createSupabaseServer();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return { success: false, error: "Vui lòng đăng nhập" };
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (profile?.role !== "ADMIN") {
-    return { success: false, error: "Bạn không có quyền thực hiện thao tác này" };
-  }
-
-  return null;
-}
 
 export async function createChapter(
   bookId: string,
   input: z.infer<typeof createChapterSchema>,
 ): Promise<ActionResult<{ id: string }>> {
-  const permissionError = await ensureAdmin();
-  if (permissionError) return permissionError;
-
   const parsed = createChapterSchema.safeParse(input);
   if (!parsed.success) {
     return { success: false, error: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ" };
   }
 
+  const authResult = await ensureBookOwner(bookId);
+  if (!authResult.success) return { success: false, error: authResult.error };
+
+  const { supabase, book } = authResult.data;
+
   try {
-    const supabase = await createSupabaseServer();
-    const slug = parsed.data.slug ? slugify(parsed.data.slug) : slugify(parsed.data.title);
+    const { title, contentMarkdown, pdfFileUrl, isFreePreview } = parsed.data;
+
+    // Auto-generate unique slug scoped to this book
+    const slug = await generateUniqueSlug(supabase, "chapters", slugify(title), {
+      scopeColumn: "book_id",
+      scopeValue: bookId,
+    });
+
+    // Auto-calculate chapter_order if not provided
+    let chapterOrder = parsed.data.chapterOrder;
+    if (!chapterOrder) {
+      const { data: maxChapter } = await supabase
+        .from("chapters")
+        .select("chapter_order")
+        .eq("book_id", bookId)
+        .order("chapter_order", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      chapterOrder = (maxChapter?.chapter_order ?? 0) + 1;
+    }
+
+    // Derive is_premium from book premium_mode and isFreePreview
+    const isPremium = book.premium_mode === "PREMIUM" && !isFreePreview;
 
     const { data: chapter, error } = await supabase
       .from("chapters")
       .insert({
         book_id: bookId,
-        title: parsed.data.title,
+        title,
         slug,
-        chapter_order: parsed.data.chapterOrder,
-        content_markdown: parsed.data.contentMarkdown ?? null,
-        pdf_file_url: parsed.data.pdfFileUrl ?? null,
-        is_published: parsed.data.isPublished,
-        is_free_preview: parsed.data.isFreePreview,
-        is_premium: parsed.data.isPremium,
-        chapter_price_cents: parsed.data.chapterPriceCents ?? null,
+        chapter_order: chapterOrder,
+        content_markdown: contentMarkdown ?? null,
+        pdf_file_url: pdfFileUrl || null,
+        is_published: true,
+        is_free_preview: isFreePreview,
+        is_premium: isPremium,
+        chapter_price_cents: null,
       })
       .select("id")
       .single();
 
     if (error) throw new Error(error.message);
 
-    revalidatePath("/admin/books");
+    revalidatePath("/author/books");
     const bookSlug = await getBookSlugById(bookId);
     if (bookSlug) revalidatePath(`/books/${bookSlug}`);
     revalidatePath("/books");
@@ -103,9 +102,6 @@ export async function updateChapter(
   chapterId: string,
   input: z.infer<typeof updateChapterSchema>,
 ): Promise<ActionResult<{ id: string }>> {
-  const permissionError = await ensureAdmin();
-  if (permissionError) return permissionError;
-
   const parsed = updateChapterSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -114,24 +110,48 @@ export async function updateChapter(
     };
   }
 
+  // Fetch chapter first to get book_id
+  const supabaseTemp = await createSupabaseServer();
+  const { data: chapterMeta } = await supabaseTemp
+    .from("chapters")
+    .select("book_id")
+    .eq("id", chapterId)
+    .single();
+
+  if (!chapterMeta) return { success: false, error: "Không tìm thấy chương" };
+
+  const authResult = await ensureBookOwner(chapterMeta.book_id);
+  if (!authResult.success) return { success: false, error: authResult.error };
+
+  const { supabase, book } = authResult.data;
+
   try {
-    const supabase = await createSupabaseServer();
     const data = parsed.data;
 
     const updatePayload: Record<string, unknown> = {
       updated_at: new Date().toISOString(),
     };
-    if (data.title !== undefined) updatePayload.title = data.title;
-    if (data.slug !== undefined) updatePayload.slug = slugify(data.slug);
-    else if (data.title) updatePayload.slug = slugify(data.title);
+
+    if (data.title !== undefined) {
+      updatePayload.title = data.title;
+      // Re-generate unique slug when title changes
+      updatePayload.slug = await generateUniqueSlug(
+        supabase,
+        "chapters",
+        slugify(data.title),
+        { excludeId: chapterId, scopeColumn: "book_id", scopeValue: chapterMeta.book_id },
+      );
+    }
+
     if (data.chapterOrder !== undefined) updatePayload.chapter_order = data.chapterOrder;
     if (data.contentMarkdown !== undefined) updatePayload.content_markdown = data.contentMarkdown;
-    if (data.pdfFileUrl !== undefined) updatePayload.pdf_file_url = data.pdfFileUrl;
-    if (data.isPublished !== undefined) updatePayload.is_published = data.isPublished;
-    if (data.isFreePreview !== undefined) updatePayload.is_free_preview = data.isFreePreview;
-    if (data.isPremium !== undefined) updatePayload.is_premium = data.isPremium;
-    if (data.chapterPriceCents !== undefined)
-      updatePayload.chapter_price_cents = data.chapterPriceCents;
+    if (data.pdfFileUrl !== undefined) updatePayload.pdf_file_url = data.pdfFileUrl || null;
+
+    if (data.isFreePreview !== undefined) {
+      updatePayload.is_free_preview = data.isFreePreview;
+      // Re-derive is_premium when isFreePreview changes
+      updatePayload.is_premium = book.premium_mode === "PREMIUM" && !data.isFreePreview;
+    }
 
     const { data: chapter, error } = await supabase
       .from("chapters")
@@ -142,7 +162,7 @@ export async function updateChapter(
 
     if (error) throw new Error(error.message);
 
-    revalidatePath("/admin/books");
+    revalidatePath("/author/books");
     const bookSlug = await getBookSlugById(chapter.book_id);
     if (bookSlug) revalidatePath(`/books/${bookSlug}`);
     revalidatePath("/books");
@@ -160,33 +180,51 @@ export async function updateChapter(
 export async function deleteChapter(
   chapterId: string,
 ): Promise<ActionResult<{ id: string }>> {
-  const permissionError = await ensureAdmin();
-  if (permissionError) return permissionError;
+  // Fetch chapter first to get book_id
+  const supabaseTemp = await createSupabaseServer();
+  const { data: chapterMeta } = await supabaseTemp
+    .from("chapters")
+    .select("book_id")
+    .eq("id", chapterId)
+    .single();
+
+  if (!chapterMeta) return { success: false, error: "Không tìm thấy chương" };
+
+  const authResult = await ensureBookOwner(chapterMeta.book_id);
+  if (!authResult.success) return { success: false, error: authResult.error };
+
+  const { supabase, book } = authResult.data;
 
   try {
-    const supabase = await createSupabaseServer();
-
-    const { data: chapter } = await supabase
-      .from("chapters")
-      .select("id, book_id")
-      .eq("id", chapterId)
-      .single();
-
-    if (!chapter) return { success: false, error: "Không tìm thấy chương" };
-
     const { error } = await supabase.from("chapters").delete().eq("id", chapterId);
-
     if (error) throw new Error(error.message);
 
-    revalidatePath("/admin/books");
-    const bookSlug = await getBookSlugById(chapter.book_id);
+    // Count remaining chapters for this book
+    const { count } = await supabase
+      .from("chapters")
+      .select("id", { count: "exact", head: true })
+      .eq("book_id", chapterMeta.book_id);
+
+    let message = "Xóa chương thành công";
+
+    // Auto-unpublish book if last chapter was deleted
+    if ((count ?? 0) === 0 && book.is_published === true) {
+      await supabase
+        .from("books")
+        .update({ is_published: false, updated_at: new Date().toISOString() })
+        .eq("id", chapterMeta.book_id);
+      message = "Chương cuối cùng đã bị xóa, sách đã chuyển về trạng thái draft";
+    }
+
+    revalidatePath("/author/books");
+    const bookSlug = await getBookSlugById(chapterMeta.book_id);
     if (bookSlug) revalidatePath(`/books/${bookSlug}`);
     revalidatePath("/books");
 
     return {
       success: true,
       data: { id: chapterId },
-      message: "Xóa chương thành công",
+      message,
     };
   } catch {
     return { success: false, error: "Không thể xóa chương" };
