@@ -178,6 +178,7 @@ export interface AuthorPublicProfile {
   pen_name: string;
   bio: string | null;
   avatar_url: string | null;
+  social_links: Record<string, string> | null;
   user_id: string;
   is_verified: boolean;
 }

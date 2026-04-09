@@ -9,7 +9,7 @@ import Textarea from "@/components/ui/Textarea";
 import Button from "@/components/ui/Button";
 
 type FormatType = "MARKDOWN" | "PDF" | "MIXED";
-type PremiumMode = "FREE" | "BOOK_PREMIUM" | "CHAPTER_PREMIUM";
+type PremiumMode = "FREE" | "PREMIUM";
 
 type BookFormValues = {
   id?: string;
@@ -100,8 +100,7 @@ export function BookForm({ initialValues }: BookFormProps) {
 
         <Select label="Chế độ premium" value={premiumMode} onChange={(e) => setPremiumMode(e.target.value as PremiumMode)}>
           <option value="FREE">Miễn phí</option>
-          <option value="BOOK_PREMIUM">Premium theo sách</option>
-          <option value="CHAPTER_PREMIUM">Premium theo chương</option>
+          <option value="PREMIUM">Premium</option>
         </Select>
       </div>
 

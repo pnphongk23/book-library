@@ -9,7 +9,7 @@
 
 export type UserRole = "ADMIN" | "AUTHOR" | "READER";
 export type FormatType = "PDF" | "MARKDOWN" | "MIXED";
-export type PremiumMode = "FREE" | "BOOK_PREMIUM" | "CHAPTER_PREMIUM";
+export type PremiumMode = "FREE" | "PREMIUM";
 export type PurchaseStatus = "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
 export type PurchaseTargetType = "BOOK" | "CHAPTER";
 

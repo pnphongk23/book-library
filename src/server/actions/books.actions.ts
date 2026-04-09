@@ -22,7 +22,7 @@ const createBookSchema = z.object({
   description: z.string().optional(),
   coverImageUrl: z.string().url("Ảnh bìa không hợp lệ").optional(),
   formatType: z.enum(["PDF", "MARKDOWN", "MIXED"]),
-  premiumMode: z.enum(["FREE", "BOOK_PREMIUM", "CHAPTER_PREMIUM"]).default("FREE"),
+  premiumMode: z.enum(["FREE", "PREMIUM"]).default("FREE"),
   isPublished: z.boolean().default(false),
   isPremium: z.boolean().default(false),
   bookPriceCents: z.number().int().min(0).optional(),
