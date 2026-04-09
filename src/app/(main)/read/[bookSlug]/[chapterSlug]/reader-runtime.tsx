@@ -1,11 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Card from "@/components/ui/Card";
 import ReaderTopBar from "@/components/reader/ReaderTopBar";
 import MarkdownRenderer from "@/components/reader/MarkdownRenderer";
-import PdfReader from "@/components/reader/PdfReader";
 import ChapterNavigation from "@/components/reader/ChapterNavigation";
+import { Loader2 } from "lucide-react";
+
+const PdfReader = dynamic(() => import("@/components/reader/PdfReader"), {
+  ssr: false,
+  loading: () => (
+    <Card className="flex items-center justify-center gap-2 p-12 text-gray-300">
+      <Loader2 className="h-6 w-6 animate-spin" />
+      <span>Đang tải trình đọc PDF...</span>
+    </Card>
+  ),
+});
 import { saveReadingProgress } from "@/server/actions/reading-progress.actions";
 import type { AdjacentChapter } from "@/server/actions/chapters.actions";
 
