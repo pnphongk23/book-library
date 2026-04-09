@@ -1,7 +1,7 @@
-import { Trash2 } from "lucide-react";
-import { getAllCategories, deleteCategory } from "@/server/actions/categories.actions";
+import { getAllCategories } from "@/server/actions/categories.actions";
 import CategoryForm from "@/components/admin/CategoryForm";
 import Card from "@/components/ui/Card";
+import CategoryDeleteButton from "@/components/admin/CategoryDeleteButton";
 
 type CategoryRow = {
   id: string;
@@ -38,16 +38,7 @@ export default async function AdminCategoriesPage() {
                   <p className="font-medium text-gray-100">{category.name}</p>
                   <p className="text-sm text-gray-400">/{category.slug}</p>
                 </div>
-                <form
-                  action={async () => {
-                    "use server";
-                    await deleteCategory(category.id);
-                  }}
-                >
-                  <button className="rounded-lg border border-red-500/40 p-2 text-red-300 hover:bg-red-500/10" title="Xóa">
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </form>
+                <CategoryDeleteButton categoryId={category.id} categoryName={category.name} />
               </div>
               <CategoryForm
                 initialValues={{
