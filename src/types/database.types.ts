@@ -10,8 +10,6 @@
 export type UserRole = "ADMIN" | "AUTHOR" | "READER";
 export type FormatType = "PDF" | "MARKDOWN" | "MIXED";
 export type PremiumMode = "FREE" | "PREMIUM";
-export type PurchaseStatus = "PENDING" | "COMPLETED" | "FAILED" | "REFUNDED";
-export type PurchaseTargetType = "BOOK" | "CHAPTER";
 
 /* ────────────────────────────── Row types ────────────────────────────── */
 
@@ -97,14 +95,11 @@ export interface Subscription {
 export interface Purchase {
   id: string;
   user_id: string;
-  target_type: PurchaseTargetType;
-  book_id: string | null;
-  chapter_id: string | null;
+  book_id: string;
   amount_cents: number;
-  status: PurchaseStatus;
+  status: "COMPLETED";
   currency: string;
   created_at: string;
-  updated_at: string;
 }
 
 export interface ReadingProgress {
@@ -173,7 +168,7 @@ export interface Database {
       };
       purchases: {
         Row: Purchase;
-        Insert: Omit<Purchase, "id" | "created_at" | "updated_at"> & { id?: string };
+        Insert: Omit<Purchase, "id" | "created_at"> & { id?: string };
         Update: Partial<Purchase>;
       };
       reading_progress: {
@@ -193,8 +188,6 @@ export interface Database {
       user_role: UserRole;
       format_type: FormatType;
       premium_mode: PremiumMode;
-      purchase_status: PurchaseStatus;
-      purchase_target_type: PurchaseTargetType;
     };
   };
 }
