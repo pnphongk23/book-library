@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
-type BadgeVariant = "default" | "premium" | "free" | "draft" | "published";
+type BadgeVariant = "default" | "premium" | "free" | "draft" | "published" | "success" | "warning";
 
 type BadgeProps = {
   children: ReactNode;
@@ -15,6 +15,8 @@ const variantMap: Record<BadgeVariant, string> = {
   free: "bg-green-500/20 text-green-200 border-green-400/40",
   draft: "bg-gray-500/20 text-gray-200 border-gray-400/40",
   published: "bg-emerald-500/20 text-emerald-200 border-emerald-400/40",
+  success: "bg-green-500/20 text-green-200 border-green-400/40",
+  warning: "bg-amber-500/20 text-amber-200 border-amber-400/40",
 };
 
 export function Badge({ children, variant = "default", className }: BadgeProps) {
