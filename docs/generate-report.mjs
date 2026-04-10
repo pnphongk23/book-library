@@ -4,7 +4,7 @@
 import {
   Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
   Header, Footer, AlignmentType, HeadingLevel, BorderStyle, WidthType,
-  ShadingType, PageNumber, PageBreak, TableOfContents, LevelFormat,
+  ShadingType, PageNumber, PageBreak, LevelFormat,
   ImageRun, TableLayoutType,
 } from "docx";
 import path from "path";
@@ -122,17 +122,38 @@ function coverPage() {
     new Paragraph({ alignment: center, spacing: { before: 600, after: 0 }, children: [coverRun("HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG", 28, true)] }),
     new Paragraph({ alignment: center, spacing: { after: 0 }, children: [coverRun("KHOA CÔNG NGHỆ THÔNG TIN", 28, true)] }),
     new Paragraph({ alignment: center, spacing: { after: 200 }, children: [coverRun("──────────────────────────────", 24)] }),
-    new Paragraph({ alignment: center, spacing: { before: 1200, after: 0 }, children: [coverRun("BÀI TẬP THỰC HÀNH", 36, true)] }),
+    new Paragraph({ alignment: center, spacing: { before: 600, after: 0 }, children: [coverRun("BÀI TẬP THỰC HÀNH", 36, true)] }),
     new Paragraph({ alignment: center, spacing: { after: 600 }, children: [coverRun("LẬP TRÌNH WEB", 36, true)] }),
     new Paragraph({ alignment: center, spacing: { before: 400, after: 800 }, children: [
       coverRun("Đề tài: ", 28, true),
       coverRun("Hệ thống quản lý thư viện sách e-book hiện đại", 28, true),
     ]}),
     new Paragraph({ alignment: center, spacing: { before: 800, after: 100 }, children: [coverRun("Nhóm thực hiện: Nhóm 01", 26, true)] }),
-    new Paragraph({ alignment: center, children: [coverRun("Nguyễn Văn A", 26)] }),
-    new Paragraph({ alignment: center, children: [coverRun("Nguyễn Văn B", 26)] }),
-    new Paragraph({ alignment: center, children: [coverRun("Nguyễn Văn C", 26)] }),
-    new Paragraph({ alignment: center, children: [coverRun("Nguyễn Văn D", 26)] }),
+    new Paragraph({ alignment: center, spacing: { after: 0 }, children: [
+      coverRun("Sinh viên", 26, true),
+      coverRun("                    ", 26),
+      coverRun("Mã sinh viên", 26, true),
+    ]}),
+    new Paragraph({ alignment: center, spacing: { after: 0 }, children: [
+      coverRun("Trần Phương Anh", 26),
+      coverRun("             ", 26),
+      coverRun("K23DTCN327", 26),
+    ]}),
+    new Paragraph({ alignment: center, spacing: { after: 0 }, children: [
+      coverRun("Nguyễn Đức Minh", 26),
+      coverRun("            ", 26),
+      coverRun("K23DTCN380", 26),
+    ]}),
+    new Paragraph({ alignment: center, spacing: { after: 0 }, children: [
+      coverRun("Phạm Như Phong", 26),
+      coverRun("              ", 26),
+      coverRun("K23DTCN385", 26),
+    ]}),
+    new Paragraph({ alignment: center, spacing: { after: 0 }, children: [
+      coverRun("Nguyễn Ngọc Sơn", 26),
+      coverRun("            ", 26),
+      coverRun("K23DTCN397", 26),
+    ]}),
     new Paragraph({ alignment: center, spacing: { before: 600 }, children: [coverRun("Giảng viên hướng dẫn: ThS. Phạm Quang Hiếu", 26, true)] }),
     new Paragraph({ alignment: center, spacing: { before: 1600 }, children: [coverRun("Hà Nội, 2026", 26)] }),
     pageBreak(),
@@ -144,26 +165,24 @@ function taskAssignmentPage() {
   const headerRow = new TableRow({
     children: [
       cell("STT", { width: 600, header: true, bold: true, center: true }),
-      cell("Họ tên", { width: 2000, header: true, bold: true }),
-      cell("Vai trò", { width: 2200, header: true, bold: true }),
-      cell("Nhiệm vụ chi tiết", { width: 3866, header: true, bold: true }),
+      cell("Họ tên", { width: 2400, header: true, bold: true }),
+      cell("Nhiệm vụ chi tiết", { width: 5666, header: true, bold: true }),
     ],
   });
 
   const members = [
-    { name: "Nguyễn Văn A", role: "Frontend Developer", task: "Xây dựng giao diện client: trang chủ, trang duyệt sách, trang chi tiết sách, trang đọc sách online (PDF/Markdown reader), responsive dark theme." },
-    { name: "Nguyễn Văn B", role: "Backend Developer", task: "Xây dựng Server Actions, API Routes cho CRUD sách/chương/danh mục, tìm kiếm, phân trang. Thiết kế schema Supabase PostgreSQL và migration." },
-    { name: "Nguyễn Văn C", role: "Auth & Premium", task: "Triển khai Supabase Auth (đăng ký/đăng nhập/phân quyền RBAC), middleware bảo vệ route, hệ thống premium gating, paywall UI và logic mua sách (mock payment)." },
-    { name: "Nguyễn Văn D", role: "Admin & Deployment", task: "Xây dựng Admin CRUD cơ bản: quản lý sách, danh mục, người dùng. Thiết kế Supabase Storage cho upload ảnh bìa và file PDF. Triển khai và kiểm thử." },
+    { name: "Trần Phương Anh", task: "Phân tích yêu cầu bài toán, xác định Actor. Kiểm thử chức năng, E2E testing. Viết báo cáo Chương I, V." },
+    { name: "Nguyễn Đức Minh", task: "Vẽ sơ đồ UseCase tổng quát và chi tiết. Vẽ sơ đồ lớp thực thể (Class Diagram). Viết báo cáo Chương II." },
+    { name: "Phạm Như Phong", task: "Thiết kế CSDL. Xây dựng giao diện Client và Admin. Viết Server Actions, API Routes. Triển khai Auth, Premium, deploy." },
+    { name: "Nguyễn Ngọc Sơn", task: "Hỗ trợ vẽ sơ đồ UseCase chi tiết. Kiểm thử chức năng, test thủ công. Viết báo cáo Chương II, IV." },
   ];
 
   const dataRows = members.map((m, i) =>
     new TableRow({
       children: [
         cell(String(i + 1), { width: 600, center: true }),
-        cell(m.name, { width: 2000 }),
-        cell(m.role, { width: 2200 }),
-        cell(m.task, { width: 3866 }),
+        cell(m.name, { width: 2400 }),
+        cell(m.task, { width: 5666 }),
       ],
     })
   );
@@ -172,7 +191,7 @@ function taskAssignmentPage() {
     heading1("BẢNG PHÂN CÔNG NHIỆM VỤ"),
     new Table({
       width: { size: CONTENT_WIDTH, type: WidthType.DXA },
-      columnWidths: [600, 2000, 2200, 3866],
+      columnWidths: [600, 2400, 5666],
       rows: [headerRow, ...dataRows],
     }),
     pageBreak(),
@@ -209,13 +228,13 @@ function chapter1() {
     bullet("Tính năng 2 — Đọc sách trực tuyến: PDF viewer, Markdown renderer, tìm kiếm, lọc danh mục, lưu tiến độ đọc."),
     bullet("Tính năng 3 — Premium và thanh toán: paywall, mua sách premium (mô phỏng), mở khóa nội dung, thư viện đã mua."),
     bullet("Hạ tầng nền: xác thực (Supabase Auth), phân quyền RBAC (Admin, Author, Reader, Guest), middleware bảo vệ route."),
-    para([bold("Ngoài phạm vi (đã loại bỏ để thu gọn scope):")]),
-    bullet("Module Subscribe tác giả (follow/unfollow) — quá đơn giản, không cốt lõi."),
-    bullet("Module Đánh giá và nhận xét sách — nice-to-have, không thuộc business model chính."),
-    bullet("Dashboard thống kê nâng cao cho Admin — effort lớn, demo impact thấp."),
-    bullet("Mua theo từng chương (CHAPTER_PREMIUM) — chỉ giữ mua cả sách để giảm 50% logic."),
-    bullet("Approval flow (Author gửi sách chờ Admin duyệt) — phức tạp hóa không cần thiết."),
-    bullet("AI gợi ý sách, DRM, microservices — ngoài phạm vi bài tập nhóm."),
+    para([bold("Ngoài phạm vi:")]),
+    bullet("Module Subscribe tác giả (follow/unfollow)."),
+    bullet("Module Đánh giá và nhận xét sách."),
+    bullet("Dashboard thống kê nâng cao cho Admin."),
+    bullet("Mua theo từng chương (chỉ hỗ trợ mua toàn bộ sách)."),
+    bullet("Quy trình phê duyệt sách nội bộ (Approval flow)."),
+    bullet("Gợi ý sách bằng AI, DRM bảo vệ bản quyền, kiến trúc microservices."),
     pageBreak(),
   ];
 }
@@ -240,7 +259,7 @@ function chapter2() {
 
     // ===== b) Yêu cầu chức năng =====
     para([bold("b) Yêu cầu chức năng")], { noIndent: true }),
-    para("Hệ thống được thu gọn thành 3 tính năng cốt lõi và 1 hạ tầng nền, tập trung vào vòng đời: tạo nội dung → bán nội dung → đọc nội dung."),
+    para("Hệ thống được thiết kế với 3 tính năng cốt lõi và 1 hạ tầng nền, tập trung vào vòng đời: tạo nội dung → bán nội dung → đọc nội dung."),
 
     numberedItem(1, "Hạ tầng nền — Xác thực và phân quyền."),
     bullet("Đăng ký tài khoản bằng email và mật khẩu qua Supabase Auth."),
@@ -630,14 +649,7 @@ function chapter3Code() {
     para("Hệ thống tạo hai loại kết nối: Server client (dùng trong Server Components / Server Actions) và Browser client (dùng trong Client Components):"),
     para("Server client truy cập cookie để duy trì session xác thực khi render phía server. Browser client sử dụng Singleton pattern để tránh tạo lại instance khi re-render."),
 
-    heading3("3.4.2. Middleware bảo vệ Route"),
-    para("Middleware Next.js chạy trước mọi request, thực hiện:"),
-    bullet("(1) Refresh session xác thực từ cookie."),
-    bullet("(2) Kiểm tra người dùng đã đăng nhập chưa — nếu chưa, chuyển hướng về trang đăng nhập (trừ trang công khai)."),
-    bullet("(3) Kiểm tra vai trò ADMIN khi truy cập route /admin/* — nếu không phải admin, chuyển hướng về trang chủ."),
-    para("Cơ chế này đảm bảo mọi trang nhạy cảm được bảo vệ trước khi nội dung được render."),
-
-    heading3("3.4.3. Server Actions — Quản lý sách"),
+    heading3("3.4.2. Server Actions — Quản lý sách"),
     para("Server Actions giúp thực thi logic nghiệp vụ trực tiếp trên server, giảm thiểu API boilerplate. Ví dụ với hàm createBook:"),
     bullet("Validate input data (title, description, format_type)."),
     bullet("Tự động generate slug từ title."),
@@ -646,14 +658,14 @@ function chapter3Code() {
     bullet("Revalidate cache path /admin/books."),
     para("Tương tự, updateBook, deleteBook, publishBook, unpublishBook được xây dựng với cùng pattern xử lý lỗi và revalidation."),
 
-    heading3("3.4.4. API Route — Tìm kiếm sách"),
+    heading3("3.4.3. API Route — Tìm kiếm sách"),
     para("API endpoint GET /api/books xử lý tìm kiếm và phân trang:"),
     bullet("Hỗ trợ query parameters: q (từ khóa), category, page, limit."),
     bullet("Tìm kiếm không phân biệt hoa thường trên title, description."),
     bullet("Lọc theo danh mục qua bảng liên kết book_categories."),
     bullet("Phân trang với range query, trả về tổng số kết quả trong header."),
 
-    heading3("3.4.5. Premium Access Control"),
+    heading3("3.4.4. Premium Access Control"),
     para("Logic kiểm tra quyền truy cập premium được triển khai ở tầng server:"),
     bullet("checkChapterAccess(userId, bookId, chapterId): kiểm tra chương có is_free_preview không, hoặc sách có premium_mode = FREE, hoặc user đã có Purchase COMPLETED cho sách."),
     bullet("Sách FREE: tất cả chương đều truy cập được."),
@@ -713,17 +725,17 @@ function chapter4() {
           cell("Ghi chú", { header: true, bold: true, width: 3366 }),
         ]}),
         ...([
-          ["Quản lý sách CRUD", "✅ Hoàn thành", "Admin + Author"],
-          ["Đọc sách online (PDF/MD)", "✅ Hoàn thành", "PDF viewer + Markdown renderer"],
-          ["Xác thực & Phân quyền", "✅ Hoàn thành", "Supabase Auth + RBAC"],
-          ["Premium (mua cả sách)", "✅ Hoàn thành", "Mock payment + paywall"],
-          ["Tìm kiếm & Lọc", "✅ Hoàn thành", "Keyword + category filter"],
-          ["Tiến độ đọc", "✅ Hoàn thành", "Reading progress per book"],
-          ["Admin CRUD cơ bản", "✅ Hoàn thành", "Sách + danh mục + users"],
-          ["Mua theo chương", "⏳ Ngoài scope", "Chỉ giữ mua cả sách"],
-          ["Subscribe tác giả", "⏳ Ngoài scope", "Loại khỏi scope thu gọn"],
-          ["Đánh giá sách", "⏳ Ngoài scope", "Loại khỏi scope thu gọn"],
-          ["Thanh toán thực tế", "⏳ Ngoài scope", "Hiện ở chế độ mock"],
+          ["Quản lý sách CRUD", "Hoàn thành", "Admin + Author"],
+          ["Đọc sách online (PDF/MD)", "Hoàn thành", "PDF viewer + Markdown renderer"],
+          ["Xác thực & Phân quyền", "Hoàn thành", "Supabase Auth + RBAC"],
+          ["Premium (mua cả sách)", "Hoàn thành", "Mock payment + paywall"],
+          ["Tìm kiếm & Lọc", "Hoàn thành", "Keyword + category filter"],
+          ["Tiến độ đọc", "Hoàn thành", "Reading progress per book"],
+          ["Admin CRUD cơ bản", "Hoàn thành", "Sách + danh mục + users"],
+          ["Mua theo chương", "Ngoài scope", "Chỉ giữ mua cả sách"],
+          ["Subscribe tác giả", "Ngoài scope", "Không thuộc phạm vi bài toán"],
+          ["Đánh giá sách", "Ngoài scope", "Không thuộc phạm vi bài toán"],
+          ["Thanh toán thực tế", "Ngoài scope", "Hiện ở chế độ mock"],
         ].map(([req, status, note]) =>
           new TableRow({ children: [
             cell(req, { width: 3800 }),
@@ -744,16 +756,15 @@ function chapter5() {
     heading1("V. KẾT LUẬN"),
 
     heading2("5.1. Tổng kết"),
-    para("Qua quá trình thực hiện bài tập lớn, nhóm đã hoàn thành việc phân tích, thiết kế và triển khai hệ thống quản lý thư viện sách e-book với 3 tính năng cốt lõi và hạ tầng nền. Hệ thống được xây dựng theo mô hình MVC trên nền tảng Next.js và PostgreSQL, mô phỏng mô hình kinh doanh nội dung số tương tự Kindle/Wattpad thu nhỏ."),
+    para("Qua quá trình thực hiện bài tập lớn, nhóm đã hoàn thành việc phân tích, thiết kế và triển khai hệ thống quản lý thư viện sách e-book bao gồm 3 tính năng cốt lõi và hạ tầng nền. Hệ thống được xây dựng theo mô hình MVC trên nền tảng Next.js và PostgreSQL."),
     para("Các kết quả đạt được:"),
-    bullet("Hệ thống hoàn chỉnh với 3 tính năng cốt lõi: Quản lý nội dung sách, Đọc sách online, Premium & Thanh toán."),
-    bullet("Vòng đời nội dung số đầy đủ: Author tạo sách → đặt premium → Reader duyệt → mua → đọc."),
+    bullet("Hệ thống cung cấp đủ 3 tính năng chính: Quản lý nội dung sách, Đọc sách online, Premium & Thanh toán."),
+    bullet("Xây dựng luồng thao tác hoàn chỉnh: Tác giả tạo sách → Độc giả duyệt → Thanh toán (mô phỏng) → Đọc sách."),
     bullet("Giao diện responsive, hỗ trợ chế độ tối cho trải nghiệm đọc sách."),
     bullet("Kiến trúc MVC rõ ràng, dễ bảo trì và mở rộng."),
     bullet("Bảo mật đa lớp: xác thực, RLS tại tầng CSDL, middleware bảo vệ trang."),
 
     heading2("5.2. Bài học kinh nghiệm"),
-    bullet("Thu gọn scope sớm (từ 8 module xuống 3 tính năng) giúp tập trung vào chất lượng thay vì số lượng."),
     bullet("Lập kế hoạch thiết kế database cẩn thận trước khi code giúp giảm thiểu refactoring."),
     bullet("Server Actions giúp đơn giản hóa việc xử lý logic nghiệp vụ so với viết API riêng."),
     bullet("PostgreSQL với Row Level Security giúp kiểm soát quyền truy cập dữ liệu hiệu quả, đặc biệt trong access control premium content."),
@@ -805,6 +816,62 @@ function references() {
 }
 
 
+// ============== MỤC LỤC THỦ CÔNG ==============
+function manualTOC() {
+  const tocEntry = (text, level = 1) => {
+    const indent = level === 1 ? 0 : level === 2 ? 480 : 960;
+    const fontSize = level === 1 ? FONT_SIZE : 24;
+    const isBold = level === 1;
+    return new Paragraph({
+      spacing: { after: level === 1 ? 120 : 80, line: 300 },
+      indent: { left: indent },
+      children: [new TextRun({ text, font: FONT, size: fontSize, bold: isBold })],
+    });
+  };
+
+  return [
+    heading1("MỤC LỤC"),
+
+    tocEntry("BẢNG PHÂN CÔNG NHIỆM VỤ"),
+
+    tocEntry("I. MỞ ĐẦU"),
+    tocEntry("1.1. Lý do chọn đề tài", 2),
+    tocEntry("1.2. Mục tiêu đề tài", 2),
+    tocEntry("1.3. Phạm vi đề tài", 2),
+
+    tocEntry("II. PHÂN TÍCH THIẾT KẾ"),
+    tocEntry("2.1. Mô tả chức năng hệ thống", 2),
+    tocEntry("a) Phân tích và xác định Actor", 3),
+    tocEntry("b) Yêu cầu chức năng", 3),
+    tocEntry("c) Mô tả chi tiết từng tính năng", 3),
+    tocEntry("d) Biểu đồ Usecase tổng quát", 3),
+    tocEntry("2.2. Thiết kế cơ sở dữ liệu", 2),
+    tocEntry("2.3. Đặc tả Use Case", 2),
+    tocEntry("UC-01: Đăng ký tài khoản", 3),
+    tocEntry("UC-02: Đọc sách online", 3),
+    tocEntry("UC-03: Mua sách/chương premium", 3),
+
+    tocEntry("III. TRIỂN KHAI"),
+    tocEntry("3.1. Công nghệ sử dụng", 2),
+    tocEntry("3.2. Kiến trúc hệ thống", 2),
+    tocEntry("3.3. Cấu trúc thư mục", 2),
+    tocEntry("3.4. Code tiêu biểu", 2),
+
+    tocEntry("IV. KẾT QUẢ VÀ ĐÁNH GIÁ"),
+    tocEntry("4.1. Kết quả đạt được", 2),
+    tocEntry("4.2. Đánh giá", 2),
+    tocEntry("4.3. So sánh với yêu cầu ban đầu", 2),
+
+    tocEntry("V. KẾT LUẬN"),
+    tocEntry("5.1. Tổng kết", 2),
+    tocEntry("5.2. Bài học kinh nghiệm", 2),
+    tocEntry("5.3. Hướng phát triển", 2),
+
+    tocEntry("TÀI LIỆU THAM KHẢO"),
+  ];
+}
+
+
 // ============== MAIN: BUILD DOCUMENT ==============
 async function main() {
   const doc = new Document({
@@ -831,12 +898,7 @@ async function main() {
         children: [
           ...coverPage(),
           ...taskAssignmentPage(),
-          heading1("MỤC LỤC"),
-          new TableOfContents("Mục lục", {
-            hyperlink: true,
-            headingStyleRange: "1-3",
-          }),
-          para("(Nhấn Ctrl+A rồi F9 trong Word để cập nhật Mục lục)"),
+          ...manualTOC(),
           pageBreak(),
         ],
       },

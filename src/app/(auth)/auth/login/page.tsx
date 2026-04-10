@@ -1,23 +1,26 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { Suspense, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { loginUser } from "@/server/actions/auth.actions";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 
-export default function LoginPage() {
+function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
+
+    const currentCallbackUrl = searchParams.get("callbackUrl");
 
     startTransition(async () => {
       const result = await loginUser({ email, password });
@@ -27,10 +30,9 @@ export default function LoginPage() {
         return;
       }
 
-      const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl");
       const redirectTo =
-        callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//")
-          ? callbackUrl
+        currentCallbackUrl && currentCallbackUrl.startsWith("/") && !currentCallbackUrl.startsWith("//")
+          ? currentCallbackUrl
           : "/";
 
       router.push(redirectTo);
@@ -65,5 +67,13 @@ export default function LoginPage() {
         </Link>
       </p>
     </Card>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<Card className="p-6 sm:p-8"><p className="text-gray-400">Đang tải...</p></Card>}>
+      <LoginForm />
+    </Suspense>
   );
 }

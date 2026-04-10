@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createSupabaseServer } from "@/lib/supabase/server";
-import type { ActionResult, ChapterReadingProgress, UserReadingProgress } from "@/types";
+import type { ActionResult, UserReadingProgress } from "@/types";
 
 async function getCurrentUserId() {
   const supabase = await createSupabaseServer();
@@ -46,7 +46,11 @@ export async function getReadingHistory(): Promise<ActionResult<UserReadingProgr
 export async function getChapterReadingProgress(input: {
   bookId: string;
   chapterId: string;
-}): Promise<ActionResult<ChapterReadingProgress | null>> {
+}): Promise<ActionResult<{
+  id: string;
+  percent: number;
+  last_read_at: string;
+} | null>> {
   try {
     const userId = await getCurrentUserId();
     if (!userId) return { success: true, data: null };

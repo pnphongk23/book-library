@@ -66,7 +66,7 @@ export default async function ReaderPage({ params }: ReaderPageProps) {
           chapterId={chapter.id}
           contentMarkdown={chapter.content_markdown}
           pdfFileUrl={chapter.pdf_file_url}
-          initialPercent={progressResult.data?.percent ?? 0}
+          initialPercent={progressResult.success && progressResult.data ? progressResult.data.percent : 0}
           isLoggedIn={Boolean(userId)}
           prevChapter={adjacentResult.success ? adjacentResult.data.prev : null}
           nextChapter={adjacentResult.success ? adjacentResult.data.next : null}
