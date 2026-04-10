@@ -51,8 +51,8 @@ test.describe("Book Browse & Detail", () => {
   }) => {
     await page.goto(`/books/${BOOK_SLUG}`);
 
-    // Free preview chapters should show "Miễn phí"
-    await expect(page.getByText("Miễn phí").first()).toBeVisible();
+    // Free preview chapters should show "Xem trước"
+    await expect(page.getByText("Xem trước").first()).toBeVisible();
 
     // Premium chapter should show "Premium" with lock icon
     await expect(page.getByText("Premium").first()).toBeVisible();

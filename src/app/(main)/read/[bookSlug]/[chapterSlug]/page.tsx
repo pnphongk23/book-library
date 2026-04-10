@@ -1,13 +1,10 @@
 import { notFound } from "next/navigation";
-import { getChapterForReading } from "@/server/actions/chapters.actions";
+import { getChapterForReading, getAdjacentChapters } from "@/server/actions/chapters.actions";
+import { getChapterReadingProgress } from "@/server/actions/reading-progress.actions";
 import { getUserProfile } from "@/server/actions/users.actions";
 import { checkChapterAccess } from "@/lib/premium-access";
-import MarkdownRenderer from "@/components/reader/MarkdownRenderer";
-import PdfReader from "@/components/reader/PdfReader";
-import Card from "@/components/ui/Card";
-import ReaderTopBar from "@/components/reader/ReaderTopBar";
 import AccessGateBanner from "@/components/premium/AccessGateBanner";
-import SaveProgressButton from "./save-progress-button";
+import ReaderRuntime from "./reader-runtime";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
 type ReaderPageProps = {
@@ -39,15 +36,16 @@ export default async function ReaderPage({ params }: ReaderPageProps) {
     freePreviewCount = count ?? 0;
   }
 
+  // Fetch adjacent chapters and reading progress in parallel
+  const [adjacentResult, progressResult] = await Promise.all([
+    getAdjacentChapters(book.id, chapter.chapter_order),
+    userId
+      ? getChapterReadingProgress({ bookId: book.id, chapterId: chapter.id })
+      : Promise.resolve({ success: true as const, data: null }),
+  ]);
+
   return (
     <div className="space-y-6">
-      <ReaderTopBar
-        chapterTitle={chapter.title}
-        bookTitle={book.title}
-        bookSlug={book.slug}
-        progressPercent={0}
-      />
-
       {!access.allowed ? (
         <AccessGateBanner
           reason={access.reason}
@@ -59,28 +57,20 @@ export default async function ReaderPage({ params }: ReaderPageProps) {
           isLoggedIn={Boolean(userId)}
           currentPath={`/read/${bookSlug}/${chapterSlug}`}
         />
-      ) : chapter.content_markdown ? (
-        <>
-          <Card className="p-6">
-            <MarkdownRenderer content={chapter.content_markdown} />
-          </Card>
-          {userId ? (
-            <div className="flex justify-end">
-              <SaveProgressButton bookId={book.id} chapterId={chapter.id} defaultPercent={100} />
-            </div>
-          ) : null}
-        </>
-      ) : chapter.pdf_file_url ? (
-        <>
-          <PdfReader url={chapter.pdf_file_url} title={chapter.title} />
-          {userId ? (
-            <div className="flex justify-end">
-              <SaveProgressButton bookId={book.id} chapterId={chapter.id} defaultPercent={100} />
-            </div>
-          ) : null}
-        </>
       ) : (
-        <Card className="p-6 text-gray-300">Nội dung chương đang được cập nhật.</Card>
+        <ReaderRuntime
+          chapterTitle={chapter.title}
+          bookTitle={book.title}
+          bookSlug={bookSlug}
+          bookId={book.id}
+          chapterId={chapter.id}
+          contentMarkdown={chapter.content_markdown}
+          pdfFileUrl={chapter.pdf_file_url}
+          initialPercent={progressResult.data?.percent ?? 0}
+          isLoggedIn={Boolean(userId)}
+          prevChapter={adjacentResult.success ? adjacentResult.data.prev : null}
+          nextChapter={adjacentResult.success ? adjacentResult.data.next : null}
+        />
       )}
     </div>
   );
