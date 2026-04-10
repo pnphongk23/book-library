@@ -53,6 +53,7 @@ export type PurchasePayload = {
   amount_cents: number;
   status: "COMPLETED";
   currency: string;
+  target_type: "BOOK";
 };
 
 export function buildPurchasePayload(
@@ -66,5 +67,6 @@ export function buildPurchasePayload(
     amount_cents: amountCents,
     status: "COMPLETED",
     currency: "VND",
+    target_type: "BOOK",
   };
 }
