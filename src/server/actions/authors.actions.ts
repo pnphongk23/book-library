@@ -42,7 +42,7 @@ export async function getAuthorProfile(
 
     const { data, error } = await supabase
       .from("author_profiles")
-      .select("id, pen_name, bio, avatar_url, user_id, is_verified")
+      .select("id, pen_name, bio, avatar_url, social_links, user_id, is_verified")
       .eq("id", authorId)
       .single();
 
@@ -238,7 +238,7 @@ export async function registerAuthor(
 }
 
 export async function updateAuthorProfile(
-  input: { pen_name?: string; bio?: string | null; avatar_url?: string | null },
+  input: { pen_name?: string; bio?: string | null; avatar_url?: string | null; social_links?: Record<string, string> | null },
 ): Promise<ActionResult<{ id: string }>> {
   try {
     const authorResult = await getCurrentAuthorId();
@@ -265,4 +265,43 @@ export async function updateAuthorProfile(
   } catch (err) {
     return { success: false, error: err instanceof Error ? err.message : "Lỗi không xác định" };
   }
+}
+
+export async function getAuthorAllBooks(): Promise<ActionResult<Array<{
+  id: string;
+  title: string;
+  slug: string;
+  cover_image_url: string | null;
+  is_published: boolean;
+  is_premium: boolean;
+  premium_mode: string;
+  created_at: string;
+  book_categories: Array<{ categories: { name: string; slug: string } }>;
+  _chapter_count: number;
+}>>> {
+  const authorResult = await getCurrentAuthorId();
+  if (!authorResult.success) return authorResult;
+
+  const supabase = await createSupabaseServer();
+  const { authorId } = authorResult.data;
+
+  const { data, error } = await supabase
+    .from("books")
+    .select(`
+      id, title, slug, cover_image_url, is_published, is_premium, premium_mode, created_at,
+      book_categories(categories(name, slug)),
+      chapters(id)
+    `)
+    .eq("author_id", authorId)
+    .order("created_at", { ascending: false });
+
+  if (error) return { success: false, error: error.message };
+
+  const mapped = (data ?? []).map((b: any) => ({
+    ...b,
+    _chapter_count: (b.chapters ?? []).length,
+    chapters: undefined,
+  }));
+
+  return { success: true, data: mapped };
 }

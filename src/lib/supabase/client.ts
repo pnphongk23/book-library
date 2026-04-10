@@ -6,3 +6,9 @@ export function createSupabaseBrowser() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
   );
 }
+
+export function getStoragePublicUrl(bucket: string, path: string): string {
+  const supabase = createSupabaseBrowser();
+  const { data } = supabase.storage.from(bucket).getPublicUrl(path);
+  return data.publicUrl;
+}

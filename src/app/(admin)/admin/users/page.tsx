@@ -1,9 +1,10 @@
-import { Shield, ToggleLeft, ToggleRight } from "lucide-react";
-import { getUsers, toggleUserActive, updateUserRole } from "@/server/actions/users.actions";
+import { ToggleLeft, ToggleRight } from "lucide-react";
+import { getUsers, toggleUserActive } from "@/server/actions/users.actions";
 import DataTable from "@/components/admin/DataTable";
 import Badge from "@/components/ui/Badge";
 import { formatDate } from "@/lib/utils";
 import Card from "@/components/ui/Card";
+import UserRoleSelect from "@/components/admin/UserRoleSelect";
 
 type UserRole = "ADMIN" | "AUTHOR" | "READER";
 
@@ -45,9 +46,7 @@ export default async function AdminUsersPage() {
           {
             key: "role",
             header: "Vai trò",
-            render: (user) => (
-              <Badge variant={user.role === "ADMIN" ? "premium" : "default"}>{user.role}</Badge>
-            ),
+            render: (user) => user.role,
           },
           {
             key: "status",
@@ -65,18 +64,7 @@ export default async function AdminUsersPage() {
             header: "Thao tác",
             render: (user) => (
               <div className="flex items-center gap-2">
-                <form
-                  action={async () => {
-                    "use server";
-                    const nextRole: UserRole = user.role === "ADMIN" ? "READER" : "ADMIN";
-                    await updateUserRole(user.id, nextRole);
-                  }}
-                >
-                  <button className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2 py-1 text-xs text-gray-300 hover:border-violet-400/50">
-                    <Shield className="h-3.5 w-3.5" /> Đổi vai trò
-                  </button>
-                </form>
-
+                <UserRoleSelect userId={user.id} currentRole={user.role} />
                 <form
                   action={async () => {
                     "use server";

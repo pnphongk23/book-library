@@ -28,6 +28,7 @@ export default async function AuthorEditPage() {
             pen_name: profile.pen_name,
             bio: profile.bio,
             avatar_url: profile.avatar_url,
+            social_links: profile.social_links ?? null,
           }}
         />
       </Card>

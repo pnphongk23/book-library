@@ -178,6 +178,7 @@ export interface AuthorPublicProfile {
   pen_name: string;
   bio: string | null;
   avatar_url: string | null;
+  social_links: Record<string, string> | null;
   user_id: string;
   is_verified: boolean;
 }
@@ -194,14 +195,18 @@ export interface AuthorDashboardStats {
 /** User purchase with book info */
 export interface UserPurchase {
   id: string;
-  target_type: "BOOK" | "CHAPTER";
-  book_id: string | null;
-  chapter_id: string | null;
+  book_id: string;
   amount_cents: number;
   status: string;
   currency: string;
   created_at: string;
-  books: { title: string; slug: string } | null;
+  books: {
+    id: string;
+    title: string;
+    slug: string;
+    cover_image_url: string | null;
+    author_profiles: { pen_name: string } | null;
+  };
 }
 
 /** User reading progress with book/chapter info */

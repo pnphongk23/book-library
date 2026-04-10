@@ -12,7 +12,8 @@ const ALLOWED_MIME_TYPES = new Set([
   "image/webp",
   "application/pdf",
 ]);
-const MAX_UPLOAD_SIZE = 10 * 1024 * 1024; // 10MB
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB for images
+const MAX_PDF_SIZE = 50 * 1024 * 1024; // 50MB for PDFs
 
 export async function POST(request: NextRequest) {
   try {
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
       .eq("id", user.id)
       .single();
 
-    if (profile?.role !== "ADMIN") {
+    if (profile?.role !== "ADMIN" && profile?.role !== "AUTHOR") {
       return NextResponse.json(
         { success: false, error: "Bạn không có quyền tải tệp" },
         { status: 403 },
@@ -45,9 +46,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Không tìm thấy tệp tải lên" }, { status: 400 });
     }
 
-    if (file.size > MAX_UPLOAD_SIZE) {
+    const isImage = ["image/jpeg", "image/png", "image/webp"].includes(file.type);
+    const isPdf = file.type === "application/pdf";
+    const maxSize = isPdf ? MAX_PDF_SIZE : MAX_IMAGE_SIZE;
+
+    if (file.size > maxSize) {
+      const limitStr = isPdf ? "50MB" : "5MB";
       return NextResponse.json(
-        { success: false, error: "Kích thước tệp vượt quá giới hạn 10MB" },
+        { success: false, error: `Kích thước tệp vượt quá giới hạn ${limitStr}` },
         { status: 413 },
       );
     }

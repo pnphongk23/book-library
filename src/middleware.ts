@@ -3,7 +3,13 @@ import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
-  if (!pathname.startsWith("/admin")) {
+
+  const isAdmin = pathname.startsWith("/admin");
+  const isAuthor = pathname.startsWith("/author");
+  const isAuthorRegister = pathname === "/author/register";
+
+  // Only protect /admin/* and /author/* (except /author/register)
+  if (!isAdmin && !(isAuthor && !isAuthorRegister)) {
     return NextResponse.next({ request: req });
   }
 
@@ -44,7 +50,15 @@ export async function middleware(req: NextRequest) {
     .eq("id", user.id)
     .single();
 
-  if (profile?.role !== "ADMIN") {
+  const role = profile?.role;
+
+  // Admin routes: ADMIN only
+  if (isAdmin && role !== "ADMIN") {
+    return NextResponse.redirect(new URL("/", req.url));
+  }
+
+  // Author routes (except /author/register): AUTHOR or ADMIN
+  if (isAuthor && !isAuthorRegister && role !== "AUTHOR" && role !== "ADMIN") {
     return NextResponse.redirect(new URL("/", req.url));
   }
 
@@ -52,5 +66,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/author/:path*"],
 };

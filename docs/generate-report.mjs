@@ -4,7 +4,7 @@
 import {
   Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
   Header, Footer, AlignmentType, HeadingLevel, BorderStyle, WidthType,
-  ShadingType, PageNumber, PageBreak, TableOfContents, LevelFormat,
+  ShadingType, PageNumber, PageBreak, LevelFormat,
   ImageRun, TableLayoutType,
 } from "docx";
 import path from "path";
@@ -122,17 +122,38 @@ function coverPage() {
     new Paragraph({ alignment: center, spacing: { before: 600, after: 0 }, children: [coverRun("HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG", 28, true)] }),
     new Paragraph({ alignment: center, spacing: { after: 0 }, children: [coverRun("KHOA CÔNG NGHỆ THÔNG TIN", 28, true)] }),
     new Paragraph({ alignment: center, spacing: { after: 200 }, children: [coverRun("──────────────────────────────", 24)] }),
-    new Paragraph({ alignment: center, spacing: { before: 1200, after: 0 }, children: [coverRun("BÀI TẬP THỰC HÀNH", 36, true)] }),
+    new Paragraph({ alignment: center, spacing: { before: 600, after: 0 }, children: [coverRun("BÀI TẬP THỰC HÀNH", 36, true)] }),
     new Paragraph({ alignment: center, spacing: { after: 600 }, children: [coverRun("LẬP TRÌNH WEB", 36, true)] }),
     new Paragraph({ alignment: center, spacing: { before: 400, after: 800 }, children: [
       coverRun("Đề tài: ", 28, true),
       coverRun("Hệ thống quản lý thư viện sách e-book hiện đại", 28, true),
     ]}),
     new Paragraph({ alignment: center, spacing: { before: 800, after: 100 }, children: [coverRun("Nhóm thực hiện: Nhóm 01", 26, true)] }),
-    new Paragraph({ alignment: center, children: [coverRun("Nguyễn Văn A", 26)] }),
-    new Paragraph({ alignment: center, children: [coverRun("Nguyễn Văn B", 26)] }),
-    new Paragraph({ alignment: center, children: [coverRun("Nguyễn Văn C", 26)] }),
-    new Paragraph({ alignment: center, children: [coverRun("Nguyễn Văn D", 26)] }),
+    new Paragraph({ alignment: center, spacing: { after: 0 }, children: [
+      coverRun("Sinh viên", 26, true),
+      coverRun("                    ", 26),
+      coverRun("Mã sinh viên", 26, true),
+    ]}),
+    new Paragraph({ alignment: center, spacing: { after: 0 }, children: [
+      coverRun("Trần Phương Anh", 26),
+      coverRun("             ", 26),
+      coverRun("K23DTCN327", 26),
+    ]}),
+    new Paragraph({ alignment: center, spacing: { after: 0 }, children: [
+      coverRun("Nguyễn Đức Minh", 26),
+      coverRun("            ", 26),
+      coverRun("K23DTCN380", 26),
+    ]}),
+    new Paragraph({ alignment: center, spacing: { after: 0 }, children: [
+      coverRun("Phạm Như Phong", 26),
+      coverRun("              ", 26),
+      coverRun("K23DTCN385", 26),
+    ]}),
+    new Paragraph({ alignment: center, spacing: { after: 0 }, children: [
+      coverRun("Nguyễn Ngọc Sơn", 26),
+      coverRun("            ", 26),
+      coverRun("K23DTCN397", 26),
+    ]}),
     new Paragraph({ alignment: center, spacing: { before: 600 }, children: [coverRun("Giảng viên hướng dẫn: ThS. Phạm Quang Hiếu", 26, true)] }),
     new Paragraph({ alignment: center, spacing: { before: 1600 }, children: [coverRun("Hà Nội, 2026", 26)] }),
     pageBreak(),
@@ -144,26 +165,24 @@ function taskAssignmentPage() {
   const headerRow = new TableRow({
     children: [
       cell("STT", { width: 600, header: true, bold: true, center: true }),
-      cell("Họ tên", { width: 2000, header: true, bold: true }),
-      cell("Vai trò", { width: 2200, header: true, bold: true }),
-      cell("Nhiệm vụ chi tiết", { width: 3866, header: true, bold: true }),
+      cell("Họ tên", { width: 2400, header: true, bold: true }),
+      cell("Nhiệm vụ chi tiết", { width: 5666, header: true, bold: true }),
     ],
   });
 
   const members = [
-    { name: "Nguyễn Văn A", role: "Giao diện người dùng", task: "Xây dựng các trang giao diện phía người dùng: trang chủ, trang duyệt sách, trang chi tiết sách, trang đọc sách trực tuyến (hỗ trợ PDF và Markdown). Thiết kế giao diện theo phong cách tối, tương thích nhiều kích thước màn hình." },
-    { name: "Nguyễn Văn B", role: "Xử lý dữ liệu", task: "Xây dựng phần xử lý phía server: các chức năng thêm, sửa, xóa sách, chương và danh mục. Xây dựng tính năng tìm kiếm và phân trang. Thiết kế cơ sở dữ liệu PostgreSQL." },
-    { name: "Nguyễn Văn C", role: "Tài khoản và thanh toán", task: "Xây dựng chức năng đăng ký, đăng nhập, phân quyền người dùng theo vai trò. Bảo vệ các trang cần đăng nhập. Xây dựng hệ thống mua nội dung trả phí theo sách hoặc theo chương." },
-    { name: "Nguyễn Văn D", role: "Quản trị và triển khai", task: "Xây dựng trang quản trị: quản lý sách, chương, danh mục, người dùng. Xây dựng chức năng tải lên ảnh bìa và file PDF. Triển khai hệ thống lên server và kiểm thử." },
+    { name: "Trần Phương Anh", task: "Phân tích yêu cầu bài toán, xác định Actor. Kiểm thử chức năng, E2E testing. Viết báo cáo Chương I, V." },
+    { name: "Nguyễn Đức Minh", task: "Vẽ sơ đồ UseCase tổng quát và chi tiết. Vẽ sơ đồ lớp thực thể (Class Diagram). Viết báo cáo Chương II." },
+    { name: "Phạm Như Phong", task: "Thiết kế CSDL. Xây dựng giao diện Client và Admin. Viết Server Actions, API Routes. Triển khai Auth, Premium, deploy." },
+    { name: "Nguyễn Ngọc Sơn", task: "Hỗ trợ vẽ sơ đồ UseCase chi tiết. Kiểm thử chức năng, test thủ công. Viết báo cáo Chương II, IV." },
   ];
 
   const dataRows = members.map((m, i) =>
     new TableRow({
       children: [
         cell(String(i + 1), { width: 600, center: true }),
-        cell(m.name, { width: 2000 }),
-        cell(m.role, { width: 2200 }),
-        cell(m.task, { width: 3866 }),
+        cell(m.name, { width: 2400 }),
+        cell(m.task, { width: 5666 }),
       ],
     })
   );
@@ -172,7 +191,7 @@ function taskAssignmentPage() {
     heading1("BẢNG PHÂN CÔNG NHIỆM VỤ"),
     new Table({
       width: { size: CONTENT_WIDTH, type: WidthType.DXA },
-      columnWidths: [600, 2000, 2200, 3866],
+      columnWidths: [600, 2400, 5666],
       rows: [headerRow, ...dataRows],
     }),
     pageBreak(),
@@ -198,23 +217,24 @@ function chapter1() {
     numberedItem(1, "Phân tích, thiết kế và triển khai một ứng dụng web fullstack hoàn chỉnh theo kiến trúc Next.js App Router."),
     numberedItem(2, "Xây dựng hệ thống quản lý thư viện e-book gồm 2 phần chính: Admin và Client, hỗ trợ nhiều vai trò: Quản trị viên, Tác giả, Độc giả, Khách."),
     numberedItem(3, "Cung cấp chức năng đọc sách trực tuyến đa định dạng: PDF và Markdown."),
-    numberedItem(4, "Triển khai mô hình premium: mua theo chương (chapter) hoặc theo sách (book)."),
-    numberedItem(5, "Tạo trải nghiệm giao diện hiện đại theo phong cách Modern Dark Theme + Glassmorphism."),
+    numberedItem(4, "Triển khai mô hình premium: mua theo sách (book) với thanh toán mô phỏng."),
+    numberedItem(5, "Tạo trải nghiệm giao diện hiện đại theo phong cách Modern Dark Theme."),
     numberedItem(6, "Áp dụng stack công nghệ hiện đại: Next.js 15, TypeScript, Tailwind CSS v4, Supabase (PostgreSQL, Auth, Storage)."),
 
     heading2("1.3. Phạm vi đề tài"),
     para("Bài thực hành tập trung vào việc thiết kế giao diện frontend và xây dựng backend API cho các chức năng cốt lõi. Hệ thống được phát triển trên nền tảng web sử dụng Next.js 15 App Router, TypeScript, Supabase làm Backend-as-a-Service."),
-    para([bold("Trong phạm vi triển khai:")]),
-    bullet("Quản lý người dùng và phân quyền theo vai trò (RBAC): Admin, Author, Reader, Guest."),
-    bullet("Quản lý sách, tác giả, danh mục, chapter với đầy đủ thao tác CRUD."),
-    bullet("Upload và lưu trữ nội dung sách PDF/Markdown qua Supabase Storage."),
-    bullet("Đọc sách trực tuyến với PDF viewer và Markdown renderer, tương thích đa thiết bị."),
-    bullet("Thanh toán nội dung premium ở mức mô phỏng."),
-    bullet("Dashboard thống kê cơ bản cho Admin."),
-    para([bold("Ngoài phạm vi (phiên bản đồ án):")]),
-    bullet("AI gợi ý sách nâng cao theo hành vi thời gian thực."),
-    bullet("Hạ tầng phân tán quy mô lớn (microservices toàn diện)."),
-    bullet("DRM chuyên sâu cấp doanh nghiệp."),
+    para([bold("Trong phạm vi triển khai (3 tính năng cốt lõi):")]),
+    bullet("Tính năng 1 — Quản lý nội dung sách: CRUD sách, chương, danh mục, upload PDF/Markdown, xuất bản."),
+    bullet("Tính năng 2 — Đọc sách trực tuyến: PDF viewer, Markdown renderer, tìm kiếm, lọc danh mục, lưu tiến độ đọc."),
+    bullet("Tính năng 3 — Premium và thanh toán: paywall, mua sách premium (mô phỏng), mở khóa nội dung, thư viện đã mua."),
+    bullet("Hạ tầng nền: xác thực (Supabase Auth), phân quyền RBAC (Admin, Author, Reader, Guest), middleware bảo vệ route."),
+    para([bold("Ngoài phạm vi:")]),
+    bullet("Module Subscribe tác giả (follow/unfollow)."),
+    bullet("Module Đánh giá và nhận xét sách."),
+    bullet("Dashboard thống kê nâng cao cho Admin."),
+    bullet("Mua theo từng chương (chỉ hỗ trợ mua toàn bộ sách)."),
+    bullet("Quy trình phê duyệt sách nội bộ (Approval flow)."),
+    bullet("Gợi ý sách bằng AI, DRM bảo vệ bản quyền, kiến trúc microservices."),
     pageBreak(),
   ];
 }
@@ -232,116 +252,88 @@ function chapter2() {
     para([bold("a) Phân tích và xác định Actor")], { noIndent: true }),
     para("Dựa trên phân tích nghiệp vụ của hệ thống thư viện sách ebook, hệ thống xác định các actor chính sau:"),
 
-    bullet("Khách (Guest): là đối tượng chưa đăng nhập, có thể duyệt danh sách sách, tìm kiếm, xem thông tin sách và đọc các chương miễn phí hoặc xem trước (preview). Guest không thể mua nội dung premium hay đánh giá sách."),
-    bullet("Độc giả (Reader): là người dùng đã đăng ký và đăng nhập. Reader được phép đọc toàn bộ nội dung miễn phí, mua sách/chương premium, đánh giá và nhận xét sách, theo dõi (subscribe) tác giả, và quản lý thông tin cá nhân."),
+    bullet("Khách (Guest): là đối tượng chưa đăng nhập, có thể duyệt danh sách sách, tìm kiếm, xem thông tin sách và đọc các chương miễn phí hoặc xem trước (preview). Guest không thể mua nội dung premium."),
+    bullet("Độc giả (Reader): là người dùng đã đăng ký và đăng nhập. Reader được phép đọc toàn bộ nội dung miễn phí, mua sách premium, xem thư viện đã mua, và quản lý thông tin cá nhân."),
     bullet("Tác giả (Author): là người dùng có vai trò sáng tạo nội dung. Author có thể tạo và quản lý sách, soạn thảo chương (Markdown/PDF), thiết lập chế độ premium, xuất bản sách, và quản lý hồ sơ tác giả."),
-    bullet("Quản trị viên (Admin): là actor có quyền cao nhất trong hệ thống. Admin chịu trách nhiệm quản lý tài khoản người dùng, phân quyền, duyệt nội dung, quản lý danh mục, giám sát giao dịch mua, và xem báo cáo thống kê tổng thể."),
+    bullet("Quản trị viên (Admin): là actor có quyền cao nhất trong hệ thống. Admin chịu trách nhiệm quản lý tài khoản người dùng, phân quyền, quản lý danh mục sách, và CRUD sách/chương tổng thể."),
 
     // ===== b) Yêu cầu chức năng =====
     para([bold("b) Yêu cầu chức năng")], { noIndent: true }),
-    para("Từ các actor đã xác định, các yêu cầu chức năng của hệ thống được phân tích và mô tả thông qua các nhóm chức năng sau:"),
+    para("Hệ thống được thiết kế với 3 tính năng cốt lõi và 1 hạ tầng nền, tập trung vào vòng đời: tạo nội dung → bán nội dung → đọc nội dung."),
 
-    numberedItem(1, "Xác thực và phân quyền: Đăng ký, đăng nhập, quản lý phiên, phân quyền RBAC."),
-    bullet("Đăng ký tài khoản bằng email và mật khẩu."),
+    numberedItem(1, "Hạ tầng nền — Xác thực và phân quyền."),
+    bullet("Đăng ký tài khoản bằng email và mật khẩu qua Supabase Auth."),
     bullet("Đăng nhập / Đăng xuất, quản lý session JWT."),
-    bullet("Phân quyền theo vai trò: ADMIN, AUTHOR, READER."),
-    bullet("Cập nhật thông tin cá nhân, avatar."),
+    bullet("Phân quyền RBAC với 3 roles: ADMIN, AUTHOR, READER. Guest là trạng thái chưa đăng nhập."),
+    bullet("Middleware bảo vệ routes /admin/* và routes yêu cầu đăng nhập."),
+    bullet("Row Level Security (RLS) tại tầng database."),
 
-    numberedItem(2, "Quản lý sách và chương: CRUD sách, soạn chương, xuất bản."),
-    bullet("Tạo sách mới với metadata (title, slug, mô tả, cover, pricing mode)."),
+    numberedItem(2, "Tính năng 1 — Quản lý nội dung sách."),
+    bullet("Author tạo sách mới với metadata: title, slug, mô tả, ảnh bìa, chế độ premium."),
     bullet("Soạn thảo chương theo định dạng Markdown hoặc upload PDF."),
-    bullet("Thiết lập chế độ premium: FREE, BOOK_PREMIUM, CHAPTER_PREMIUM."),
+    bullet("Đánh dấu chương miễn phí (free preview) cho sách premium."),
+    bullet("Thiết lập chế độ premium: FREE hoặc PREMIUM (2 chế độ)."),
     bullet("Xuất bản / Hủy xuất bản sách."),
+    bullet("Admin CRUD danh mục, gán N-N danh mục cho sách."),
+    bullet("Admin quản lý users: xem danh sách, đổi role, khóa tài khoản."),
 
-    numberedItem(3, "Quản lý danh mục: Phân loại sách theo chủ đề."),
-    bullet("Tạo / sửa / xóa danh mục."),
-    bullet("Gán nhiều danh mục cho một sách (quan hệ N-N)."),
-    bullet("Lọc và tìm kiếm sách theo danh mục."),
+    numberedItem(3, "Tính năng 2 — Đọc sách trực tuyến."),
+    bullet("Duyệt danh sách sách đã xuất bản, tìm kiếm theo từ khóa, lọc theo danh mục."),
+    bullet("Xem chi tiết sách: metadata, tác giả, danh sách chương."),
+    bullet("Render chương Markdown bằng Markdown renderer với dark mode."),
+    bullet("Hiển thị chương PDF bằng PDF viewer tích hợp."),
+    bullet("Kiểm tra quyền truy cập: miễn phí → cho đọc, premium chưa mua → paywall."),
+    bullet("Lưu tiến độ đọc (reading progress) cho Reader đã đăng nhập."),
 
-    numberedItem(4, "Đọc sách trực tuyến: Đọc sách online theo quyền truy cập."),
-    bullet("Mở sách và chương theo slug."),
-    bullet("Kiểm tra quyền truy cập: miễn phí, xem trước, đã mua."),
-    bullet("Render nội dung Markdown và PDF viewer."),
-    bullet("Ghi nhận tiến độ đọc (ReadingProgress)."),
+    numberedItem(4, "Tính năng 3 — Premium và thanh toán."),
+    bullet("Hiển thị paywall khi Reader truy cập nội dung premium chưa mua."),
+    bullet("Mua sách premium qua mock payment (1-click mô phỏng)."),
+    bullet("Tạo Purchase record và mở khóa toàn bộ chương premium sau khi mua."),
+    bullet("Xem thư viện sách đã mua."),
+    bullet("Guest được chuyển hướng đăng nhập trước khi mua."),
 
-    numberedItem(5, "Theo dõi tác giả: Subscribe / Unsubscribe."),
-    bullet("Theo dõi tác giả yêu thích."),
-    bullet("Xem danh sách tác giả đang theo dõi."),
+    // ===== c) Mô tả chi tiết từng tính năng =====
+    para([bold("c) Mô tả chi tiết từng tính năng")], { noIndent: true }),
 
-    numberedItem(6, "Mua nội dung premium: Thanh toán và mở khóa nội dung."),
-    bullet("Chọn mua theo sách hoặc theo chương."),
-    bullet("Xử lý giao dịch qua cổng thanh toán."),
-    bullet("Mở khóa nội dung sau khi thanh toán thành công."),
-
-    numberedItem(7, "Đánh giá và nhận xét: Reader đánh giá sách."),
-    bullet("Đánh giá sao (1-5) và viết nhận xét."),
-    bullet("Chỉnh sửa / xóa nhận xét của mình."),
-    bullet("Admin kiểm duyệt nhận xét vi phạm."),
-
-    numberedItem(8, "Quản trị hệ thống: Dashboard và quản lý tổng thể."),
-    bullet("Quản lý user, role, author profile."),
-    bullet("Quản lý sách, chương, danh mục, giao dịch."),
-    bullet("Dashboard thống kê cơ bản."),
-
-    // ===== c) Mô tả chi tiết từng module =====
-    para([bold("c) Mô tả chi tiết từng module")], { noIndent: true }),
-
-    heading3("Module Xác thực & Phân quyền"),
-    para("Người dùng cần có khả năng tạo tài khoản và đăng nhập an toàn để truy cập hệ thống. Module này đảm bảo:"),
+    heading3("Hạ tầng nền: Xác thực & Phân quyền"),
+    para("Người dùng cần có khả năng tạo tài khoản và đăng nhập an toàn để truy cập hệ thống. Hạ tầng nền đảm bảo:"),
     bullet("Guest có thể đăng ký tài khoản Reader bằng email và mật khẩu qua Supabase Auth."),
     bullet("Đăng nhập/đăng xuất với session JWT tự động, bảo mật phiên làm việc."),
-    bullet("Phân quyền theo vai trò (RBAC): ADMIN quản trị toàn bộ, AUTHOR quản lý sách của mình, READER đọc và đánh giá sách."),
-    bullet("Reader có thể cập nhật thông tin cá nhân, đổi avatar, và quản lý hồ sơ."),
+    bullet("Phân quyền theo vai trò (RBAC): ADMIN quản trị toàn bộ, AUTHOR quản lý sách của mình, READER đọc và mua sách."),
+    bullet("Middleware bảo vệ route: chỉ ADMIN truy cập /admin/*, các trang nhạy cảm yêu cầu đăng nhập."),
 
-    heading3("Module Quản lý Sách"),
-    para("Tác giả cần một công cụ dễ sử dụng để tạo và quản lý nội dung sách của mình. Module này cho phép:"),
-    bullet("Author tạo sách mới với đầy đủ metadata: title, slug, mô tả, ảnh bìa, chế độ giá."),
-    bullet("Soạn thảo chương sách theo định dạng Markdown (trình soạn thảo trực tiếp) hoặc upload file PDF."),
-    bullet("Quản lý thứ tự chương, sắp xếp nội dung hợp lý."),
-    bullet("Thiết lập chế độ truy cập: FREE (miễn phí toàn bộ), BOOK_PREMIUM (mua cả sách), CHAPTER_PREMIUM (mua từng chương)."),
-    bullet("Xuất bản / hủy xuất bản sách khi cần."),
+    heading3("Tính năng 1: Quản lý Nội dung Sách"),
+    para("Tác giả cần công cụ tạo và quản lý nội dung sách. Admin bổ sung quản lý tổng thể. Tính năng này bao gồm:"),
+    bullet("Author tạo sách mới với metadata: title, slug (tự động), mô tả, ảnh bìa, chế độ premium (FREE/PREMIUM)."),
+    bullet("Soạn thảo chương sách theo Markdown (trình soạn thảo trực tiếp) hoặc upload file PDF."),
+    bullet("Đánh dấu chương là free preview (is_free_preview) để thu hút người đọc."),
+    bullet("Quản lý thứ tự chương, sắp xếp nội dung."),
+    bullet("Xuất bản / hủy xuất bản sách (sách cần ít nhất 1 chương để xuất bản)."),
+    bullet("Admin CRUD danh mục phân loại sách, gán nhiều danh mục cho một sách (N-N)."),
+    bullet("Admin quản lý người dùng: xem danh sách, đổi role, khóa/mở tài khoản."),
+    bullet("Upload ảnh bìa và file PDF lên Supabase Storage."),
+    bullet("Author quản lý hồ sơ tác giả: bút danh, tiểu sử, ảnh đại diện."),
 
-    heading3("Module Quản lý Danh mục"),
-    para("Người dùng muốn tìm kiếm sách nhanh chóng theo chủ đề quan tâm. Module danh mục giúp:"),
-    bullet("Admin tạo, sửa, xóa danh mục phân loại sách."),
-    bullet("Gán nhiều danh mục cho một sách (quan hệ N-N qua bảng BookCategory)."),
-    bullet("Reader lọc và duyệt sách theo danh mục với URL slug thân thiện SEO."),
-
-    heading3("Module Đọc sách Online"),
-    para("Độc giả mong muốn đọc sách trực tuyến mượt mà, với nội dung được bảo vệ theo quyền truy cập. Module này cung cấp:"),
-    bullet("Mở sách theo slug, tải metadata và danh sách chương."),
-    bullet("Kiểm tra quyền truy cập tự động: chương miễn phí, xem trước (preview), hoặc đã mua."),
-    bullet("Render nội dung: Markdown renderer cho chương văn bản, PDF viewer cho file PDF."),
-    bullet("Ghi nhận tiến độ đọc (ReadingProgress) theo chương, vị trí đọc, thời gian."),
+    heading3("Tính năng 2: Đọc sách Online"),
+    para("Độc giả mong muốn đọc sách trực tuyến mượt mà, với nội dung được bảo vệ theo quyền truy cập. Tính năng này cung cấp:"),
+    bullet("Duyệt danh sách sách đã xuất bản trên trang chủ dạng grid/card."),
+    bullet("Tìm kiếm sách theo từ khóa (title, description) với phân trang."),
+    bullet("Lọc sách theo danh mục qua dropdown/sidebar."),
+    bullet("Trang chi tiết sách: metadata, tác giả, danh sách chương với icon miễn phí/premium."),
+    bullet("Render chương Markdown bằng react-markdown + rehype, hỗ trợ dark mode."),
+    bullet("Hiển thị chương PDF bằng PDF viewer tích hợp (react-pdf), hỗ trợ zoom và phân trang."),
+    bullet("Kiểm tra quyền truy cập: chương miễn phí → cho đọc, chương premium chưa mua → paywall."),
+    bullet("Lưu tiến độ đọc (reading progress): chương cuối, phần trăm hoàn thành."),
     bullet("Gợi ý chương kế tiếp để reader tiếp tục đọc."),
 
-    heading3("Module Subscribe Tác giả"),
-    para("Độc giả muốn theo dõi tác giả yêu thích để cập nhật sách mới. Module này hỗ trợ:"),
-    bullet("Reader subscribe/unsubscribe tác giả."),
-    bullet("Hiển thị danh sách tác giả đang theo dõi trên trang cá nhân."),
-    bullet("Gợi ý sách mới từ tác giả mà reader đã subscribe."),
-
-    heading3("Module Premium & Thanh toán"),
-    para("Độc giả muốn mua nội dung premium một cách đơn giản và an toàn. Module thanh toán xử lý:"),
-    bullet("Hiển thị paywall khi reader truy cập nội dung premium chưa mua."),
-    bullet("Tạo đơn mua (Purchase) theo targetType: mua cả sách (BOOK) hoặc từng chương (CHAPTER)."),
-    bullet("Xử lý luồng thanh toán: khởi tạo PENDING → chuyển cổng thanh toán → callback → COMPLETED/FAILED."),
-    bullet("Mở khóa nội dung tự động khi giao dịch thành công."),
-
-    heading3("Module Đánh giá & Nhận xét"),
-    para("Độc giả muốn chia sẻ cảm nhận và đọc đánh giá từ người đọc khác trước khi chọn sách. Module này cho phép:"),
-    bullet("Reader đánh giá sao (1-5) và viết nhận xét chi tiết cho mỗi sách."),
-    bullet("Chỉnh sửa hoặc xóa nhận xét của bản thân."),
-    bullet("Admin kiểm duyệt nhận xét vi phạm (isVisible)."),
-    bullet("Hệ thống tự động tính rating trung bình của sách."),
-
-    heading3("Module Quản trị hệ thống"),
-    para("Admin cần giám sát và điều phối toàn bộ hoạt động nền tảng. Module quản trị bao gồm:"),
-    bullet("Quản lý tài khoản người dùng: xem, sửa role, vô hiệu hóa."),
-    bullet("Quản lý hồ sơ tác giả: duyệt xác thực tác giả."),
-    bullet("Quản lý sách, chương, danh mục: CRUD toàn diện."),
-    bullet("Quản lý giao dịch mua: theo dõi Purchase, xử lý tranh chấp."),
-    bullet("Dashboard báo cáo: thống kê số sách, user, giao dịch, doanh thu cơ bản."),
+    heading3("Tính năng 3: Premium & Thanh toán"),
+    para("Độc giả muốn mua nội dung premium đơn giản. Tính năng thanh toán (mô phỏng) xử lý:"),
+    bullet("Hiển thị paywall khi Reader truy cập chương premium chưa mua: thông tin sách, giá, nút Mua ngay."),
+    bullet("Mock payment: Reader bấm Mua ngay → hệ thống tạo Purchase (status = COMPLETED) ngay lập tức."),
+    bullet("Mở khóa toàn bộ chương premium của sách sau khi mua thành công."),
+    bullet("Trang Thư viện của tôi: danh sách sách đã mua với link tiếp tục đọc."),
+    bullet("Guest gặp paywall → chuyển hướng đăng nhập trước khi cho phép mua."),
+    bullet("Ngăn mua trùng: kiểm tra Purchase tồn tại trước khi tạo mới."),
 
     // ===== d) Biểu đồ Usecase tổng quát =====
     para([bold("d) Biểu đồ Usecase tổng quát")], { noIndent: true }),
@@ -375,10 +367,8 @@ function chapter2Tables() {
     { name: "chapters", desc: "Chương sách", fields: "id, book_id, title, slug, chapter_order, content_markdown, pdf_file_url, is_free_preview, is_premium" },
     { name: "categories", desc: "Danh mục phân loại sách", fields: "id, name, slug, description" },
     { name: "book_categories", desc: "Bảng nối N-N sách-danh mục", fields: "book_id, category_id" },
-    { name: "subscriptions", desc: "Theo dõi tác giả", fields: "id, subscriber_id, author_id" },
-    { name: "purchases", desc: "Giao dịch mua premium", fields: "id, user_id, target_type, book_id, chapter_id, amount_cents, status, currency" },
-    { name: "reading_progress", desc: "Tiến độ đọc sách", fields: "id, user_id, book_id, chapter_id, percent, position, last_read_at" },
-    { name: "reviews", desc: "Đánh giá và nhận xét sách", fields: "id, user_id, book_id, rating, title, content, is_visible" },
+    { name: "purchases", desc: "Giao dịch mua sách premium", fields: "id, user_id, book_id, amount_cents, status, currency" },
+    { name: "reading_progress", desc: "Tiến độ đọc sách", fields: "id, user_id, book_id, chapter_id, percent, last_read_at" },
   ];
 
   const dbRows = tables.map(t =>
@@ -401,7 +391,7 @@ function chapter2Tables() {
 
     heading3("Quan hệ giữa các bảng"),
     para([bold("Quan hệ 1-1: "), run("auth.users — profiles (trigger auto-create), profiles — author_profiles (qua user_id UNIQUE).")]),
-    para([bold("Quan hệ 1-N: "), run("author_profiles → books, books → chapters, profiles → purchases, profiles → reviews, books → reviews, profiles → reading_progress, profiles → subscriptions, author_profiles → subscriptions.")]),
+    para([bold("Quan hệ 1-N: "), run("author_profiles → books, books → chapters, profiles → purchases, profiles → reading_progress.")]),
     para([bold("Quan hệ N-N: "), run("books ↔ categories qua book_categories. Một sách thuộc nhiều danh mục, một danh mục chứa nhiều sách.")]),
     para(""),
 
@@ -569,25 +559,24 @@ function chapter2UseCases() {
         ucRow("Usecase", "Mua sách/chương premium"),
         ucRow("Mục đích", "Cho phép Độc giả thanh toán để mở khóa nội dung premium."),
         ucRow("Tác nhân", "Độc giả (Reader), Cổng thanh toán (Payment Gateway)"),
-        ucRow("Mô tả ngắn gọn", "Use Case cho phép Độc giả thanh toán để mở khóa nội dung premium theo sách hoặc theo chương, thông qua cổng thanh toán."),
+        ucRow("Mô tả ngắn gọn", "Use Case cho phép Độc giả mua sách premium thông qua thanh toán mô phỏng (1-click) để mở khóa toàn bộ nội dung premium."),
         ucRow("Tiền điều kiện", ucLines([
           "- Độc giả đã đăng nhập hệ thống.",
-          "- Sách/chương ở chế độ premium (BOOK_PREMIUM hoặc CHAPTER_PREMIUM).",
-          "- Độc giả chưa mua nội dung này.",
+          "- Sách ở chế độ PREMIUM.",
+          "- Độc giả chưa mua sách này.",
         ])),
         ucRow("Luồng chính", ucLines([
-          '1. Độc giả bấm nút "Mua ngay" trên paywall.',
-          "2. Hệ thống xác định targetType (BOOK/CHAPTER) và số tiền.",
-          "3. Hệ thống tạo bản ghi Purchase với status PENDING.",
-          "4. Chuyển sang cổng thanh toán.",
-          "5. Độc giả hoàn tất thanh toán.",
-          "6. Cổng thanh toán gọi callback.",
-          "7. Hệ thống cập nhật Purchase status = COMPLETED.",
-          "8. Mở khóa nội dung cho Độc giả.",
+          '1. Độc giả truy cập chương premium, hệ thống hiển thị paywall.',
+          '2. Độc giả bấm nút "Mua ngay".',
+          "3. Hệ thống tạo Purchase record (status = COMPLETED).",
+          "4. Mở khóa toàn bộ chương premium của sách.",
+          "5. Hiển thị thông báo thành công.",
+          "6. Chuyển hướng đến nội dung chương.",
         ])),
         ucRow("Ngoại lệ", ucLines([
-          "E1: Thanh toán thất bại → Cập nhật status = FAILED, thông báo lỗi.",
-          "E2: Timeout thanh toán → Giữ PENDING, cho phép thử lại.",
+          "E1: Độc giả đã mua sách → Thông báo đã mua, cho đọc.",
+          "E2: Guest bấm Mua → Chuyển hướng đăng nhập, quay lại sau.",
+          "E3: Lỗi hệ thống → Thông báo lỗi, không tạo Purchase.",
         ])),
       ],
     }),
@@ -660,14 +649,7 @@ function chapter3Code() {
     para("Hệ thống tạo hai loại kết nối: Server client (dùng trong Server Components / Server Actions) và Browser client (dùng trong Client Components):"),
     para("Server client truy cập cookie để duy trì session xác thực khi render phía server. Browser client sử dụng Singleton pattern để tránh tạo lại instance khi re-render."),
 
-    heading3("3.4.2. Middleware bảo vệ Route"),
-    para("Middleware Next.js chạy trước mọi request, thực hiện:"),
-    bullet("(1) Refresh session xác thực từ cookie."),
-    bullet("(2) Kiểm tra người dùng đã đăng nhập chưa — nếu chưa, chuyển hướng về trang đăng nhập (trừ trang công khai)."),
-    bullet("(3) Kiểm tra vai trò ADMIN khi truy cập route /admin/* — nếu không phải admin, chuyển hướng về trang chủ."),
-    para("Cơ chế này đảm bảo mọi trang nhạy cảm được bảo vệ trước khi nội dung được render."),
-
-    heading3("3.4.3. Server Actions — Quản lý sách"),
+    heading3("3.4.2. Server Actions — Quản lý sách"),
     para("Server Actions giúp thực thi logic nghiệp vụ trực tiếp trên server, giảm thiểu API boilerplate. Ví dụ với hàm createBook:"),
     bullet("Validate input data (title, description, format_type)."),
     bullet("Tự động generate slug từ title."),
@@ -676,18 +658,19 @@ function chapter3Code() {
     bullet("Revalidate cache path /admin/books."),
     para("Tương tự, updateBook, deleteBook, publishBook, unpublishBook được xây dựng với cùng pattern xử lý lỗi và revalidation."),
 
-    heading3("3.4.4. API Route — Tìm kiếm sách"),
+    heading3("3.4.3. API Route — Tìm kiếm sách"),
     para("API endpoint GET /api/books xử lý tìm kiếm và phân trang:"),
     bullet("Hỗ trợ query parameters: q (từ khóa), category, page, limit."),
     bullet("Tìm kiếm không phân biệt hoa thường trên title, description."),
     bullet("Lọc theo danh mục qua bảng liên kết book_categories."),
     bullet("Phân trang với range query, trả về tổng số kết quả trong header."),
 
-    heading3("3.4.5. Premium Access Control"),
+    heading3("3.4.4. Premium Access Control"),
     para("Logic kiểm tra quyền truy cập premium được triển khai ở tầng server:"),
-    bullet("checkChapterAccess(userId, bookId, chapterId): kiểm tra chương có is_free_preview không, hoặc user đã có Purchase COMPLETED cho từng chương hoặc cả sách."),
-    bullet("checkBookAccess(userId, bookId): tổng hợp trạng thái truy cập toàn bộ sách dựa trên premium_mode (FREE / BOOK_PREMIUM / CHAPTER_PREMIUM)."),
-    bullet("Mở khóa nội dung chỉ khi có bản ghi Purchase hợp lệ (status = COMPLETED)."),
+    bullet("checkChapterAccess(userId, bookId, chapterId): kiểm tra chương có is_free_preview không, hoặc sách có premium_mode = FREE, hoặc user đã có Purchase COMPLETED cho sách."),
+    bullet("Sách FREE: tất cả chương đều truy cập được."),
+    bullet("Sách PREMIUM: chương có is_free_preview = true cho đọc miễn phí, các chương khác yêu cầu Purchase."),
+    bullet("Mở khóa nội dung chỉ khi có bản ghi Purchase hợp lệ (status = COMPLETED) cho cả sách."),
     pageBreak(),
   ];
 }
@@ -702,21 +685,19 @@ function chapter4() {
     para("Sau quá trình phân tích, thiết kế và triển khai, hệ thống đã hoàn thành các chức năng chính sau:"),
 
     heading3("Phía Client (Người dùng)"),
-    bullet("Trang chủ hiển thị sách mới, sách nổi bật, duyệt theo danh mục."),
-    bullet("Trang chi tiết sách: mô tả, thông tin tác giả, danh sách chương, đánh giá, nút mua premium."),
+    bullet("Trang chủ hiển thị sách mới, duyệt theo danh mục."),
+    bullet("Trang chi tiết sách: mô tả, thông tin tác giả, danh sách chương (icon miễn phí/premium), nút mua."),
     bullet("Đọc sách online: PDF viewer và Markdown renderer, dark mode, lưu tiến độ đọc."),
-    bullet("Tìm kiếm sách theo từ khóa, lọc theo danh mục."),
-    bullet("Đăng ký/đăng nhập, quản lý hồ sơ cá nhân, theo dõi tác giả."),
-    bullet("Mua sách/chương premium với luồng thanh toán mô phỏng."),
-    bullet("Đánh giá sách 1-5 sao, viết nhận xét."),
+    bullet("Tìm kiếm sách theo từ khóa, lọc theo danh mục, phân trang."),
+    bullet("Đăng ký/đăng nhập, phân quyền RBAC."),
+    bullet("Mua sách premium với mock payment (1-click), xem thư viện đã mua."),
+    bullet("Paywall hiển thị khi truy cập nội dung premium chưa mua."),
 
     heading3("Phía Admin (Quản trị)"),
-    bullet("Dashboard tổng quan với thống kê: tổng sách, tổng user, tổng doanh thu."),
     bullet("Quản lý sách: CRUD đầy đủ, upload cover + PDF, xuất bản/hủy xuất bản."),
     bullet("Quản lý chương: thêm/sửa/xóa chương, sắp xếp thứ tự, soạn thảo Markdown."),
     bullet("Quản lý danh mục: tạo/sửa/xóa, gán sách vào nhiều danh mục."),
     bullet("Quản lý người dùng: xem danh sách, đổi role, khóa tài khoản."),
-    bullet("Quản lý giao dịch mua premium."),
 
     heading2("4.2. Đánh giá"),
     heading3("Ưu điểm"),
@@ -727,11 +708,11 @@ function chapter4() {
     bullet("Server Actions giúp xử lý logic nghiệp vụ trực tiếp trên server, giảm code API."),
 
     heading3("Hạn chế"),
-    bullet("Chưa tích hợp cổng thanh toán thực tế (hiện ở chế độ mô phỏng)."),
-    bullet("Chưa có chức năng AI gợi ý sách nâng cao."),
+    bullet("Chưa tích hợp cổng thanh toán thực tế (hiện ở chế độ mô phỏng 1-click)."),
+    bullet("Chưa hỗ trợ mua theo từng chương (chỉ mua cả sách)."),
+    bullet("Chưa có module đánh giá/nhận xét sách và theo dõi tác giả (đã loại khỏi scope)."),
+    bullet("Chưa có dashboard thống kê nâng cao cho Admin."),
     bullet("Chưa hỗ trợ đọc offline hoặc đồng bộ tiến độ giữa nhiều thiết bị."),
-    bullet("Chưa triển khai hệ thống notification real-time đầy đủ."),
-    bullet("Chưa có bộ test tự động (unit test, e2e test) hoàn chỉnh."),
 
     heading2("4.3. So sánh với yêu cầu ban đầu"),
     new Table({
@@ -744,15 +725,17 @@ function chapter4() {
           cell("Ghi chú", { header: true, bold: true, width: 3366 }),
         ]}),
         ...([
-          ["Quản lý sách CRUD", "✅ Hoàn thành", "Admin + Author"],
-          ["Đọc sách online (PDF/MD)", "✅ Hoàn thành", "PDF viewer + Markdown renderer"],
-          ["Xác thực & Phân quyền", "✅ Hoàn thành", "Authentication + RBAC"],
-          ["Premium gating", "✅ Hoàn thành", "Mua theo book/chapter"],
-          ["Tìm kiếm & Lọc", "✅ Hoàn thành", "Keyword + category filter"],
-          ["Review & Rating", "✅ Hoàn thành", "1-5 sao + nhận xét"],
-          ["Admin Dashboard", "✅ Hoàn thành", "Thống kê + quản lý"],
-          ["Thanh toán thực tế", "⏳ Chưa", "Hiện ở chế độ mock"],
-          ["AI gợi ý sách", "⏳ Chưa", "Kế hoạch phát triển"],
+          ["Quản lý sách CRUD", "Hoàn thành", "Admin + Author"],
+          ["Đọc sách online (PDF/MD)", "Hoàn thành", "PDF viewer + Markdown renderer"],
+          ["Xác thực & Phân quyền", "Hoàn thành", "Supabase Auth + RBAC"],
+          ["Premium (mua cả sách)", "Hoàn thành", "Mock payment + paywall"],
+          ["Tìm kiếm & Lọc", "Hoàn thành", "Keyword + category filter"],
+          ["Tiến độ đọc", "Hoàn thành", "Reading progress per book"],
+          ["Admin CRUD cơ bản", "Hoàn thành", "Sách + danh mục + users"],
+          ["Mua theo chương", "Ngoài scope", "Chỉ giữ mua cả sách"],
+          ["Subscribe tác giả", "Ngoài scope", "Không thuộc phạm vi bài toán"],
+          ["Đánh giá sách", "Ngoài scope", "Không thuộc phạm vi bài toán"],
+          ["Thanh toán thực tế", "Ngoài scope", "Hiện ở chế độ mock"],
         ].map(([req, status, note]) =>
           new TableRow({ children: [
             cell(req, { width: 3800 }),
@@ -773,28 +756,34 @@ function chapter5() {
     heading1("V. KẾT LUẬN"),
 
     heading2("5.1. Tổng kết"),
-    para("Qua quá trình thực hiện bài tập lớn môn Lập trình Web, nhóm đã hoàn thành việc xây dựng hệ thống quản lý thư viện sách e-book với đầy đủ các chức năng chính đã đề ra. Hệ thống gồm hai phần: trang dành cho người dùng (Client) và trang quản trị (Admin), được phát triển theo mô hình MVC."),
-    para("Về phía người dùng, hệ thống cho phép duyệt sách, tìm kiếm theo từ khóa và danh mục, đọc sách trực tuyến với hai định dạng PDF và Markdown, đánh giá sách cũng như theo dõi tác giả yêu thích. Người dùng còn có thể mua nội dung trả phí theo sách hoặc theo từng chương."),
-    para("Về phía quản trị, Admin có thể quản lý toàn bộ sách, chương, danh mục, người dùng và các giao dịch mua. Trang dashboard cung cấp số liệu thống kê tổng quan cho quản trị viên."),
-    para("Nhìn chung, hệ thống đã đáp ứng được phần lớn yêu cầu ban đầu. Kiến trúc MVC giúp tách biệt rõ giữa giao diện, xử lý logic và dữ liệu, tạo thuận lợi cho việc bảo trì sau này. Giao diện được thiết kế theo phong cách tối (dark theme) và tương thích với nhiều kích thước màn hình."),
+    para("Qua quá trình thực hiện bài tập lớn, nhóm đã hoàn thành việc phân tích, thiết kế và triển khai hệ thống quản lý thư viện sách e-book bao gồm 3 tính năng cốt lõi và hạ tầng nền. Hệ thống được xây dựng theo mô hình MVC trên nền tảng Next.js và PostgreSQL."),
+    para("Các kết quả đạt được:"),
+    bullet("Hệ thống cung cấp đủ 3 tính năng chính: Quản lý nội dung sách, Đọc sách online, Premium & Thanh toán."),
+    bullet("Xây dựng luồng thao tác hoàn chỉnh: Tác giả tạo sách → Độc giả duyệt → Thanh toán (mô phỏng) → Đọc sách."),
+    bullet("Giao diện responsive, hỗ trợ chế độ tối cho trải nghiệm đọc sách."),
+    bullet("Kiến trúc MVC rõ ràng, dễ bảo trì và mở rộng."),
+    bullet("Bảo mật đa lớp: xác thực, RLS tại tầng CSDL, middleware bảo vệ trang."),
 
     heading2("5.2. Bài học kinh nghiệm"),
-    para("Trong quá trình thực hiện đồ án, nhóm đã rút ra được một số bài học quan trọng:"),
-    bullet("Việc thiết kế cơ sở dữ liệu kỹ lưỡng ngay từ đầu giúp hạn chế phải sửa lại cấu trúc về sau. Nhóm nhận thấy nếu bỏ qua bước này, việc thay đổi schema sau khi đã viết code sẽ mất rất nhiều thời gian."),
-    bullet("Phân quyền dữ liệu ngay tại tầng cơ sở dữ liệu là cách làm an toàn và hiệu quả hơn so với chỉ kiểm tra ở tầng ứng dụng."),
-    bullet("Sử dụng TypeScript thay vì JavaScript thuần giúp nhóm phát hiện lỗi ngay khi viết code, giảm đáng kể số lỗi phát sinh lúc chạy thử."),
-    bullet("Tận dụng các thư viện giao diện có sẵn giúp đẩy nhanh tiến độ xây dựng phần hiển thị, để nhóm có thêm thời gian tập trung vào các chức năng nghiệp vụ."),
-    bullet("Phân công công việc theo từng module riêng biệt giúp các thành viên làm việc song song mà ít xung đột code."),
+    bullet("Lập kế hoạch thiết kế database cẩn thận trước khi code giúp giảm thiểu refactoring."),
+    bullet("Server Actions giúp đơn giản hóa việc xử lý logic nghiệp vụ so với viết API riêng."),
+    bullet("PostgreSQL với Row Level Security giúp kiểm soát quyền truy cập dữ liệu hiệu quả, đặc biệt trong access control premium content."),
+    bullet("TypeScript strict mode phát hiện lỗi sớm, giảm lỗi khi chạy thực tế."),
+    bullet("Tailwind CSS kết hợp shadcn/ui giúp xây dựng giao diện nhanh."),
+    bullet("Phân công rõ ràng theo tính năng giúp làm việc nhóm hiệu quả."),
 
     heading2("5.3. Hướng phát triển"),
-    para("Mặc dù hệ thống đã hoạt động ổn định với các chức năng cốt lõi, nhóm nhận thấy vẫn còn nhiều điểm có thể cải thiện trong tương lai:"),
-    bullet("Tích hợp cổng thanh toán thực tế thay cho chế độ mô phỏng hiện tại, giúp hệ thống có thể sử dụng được trong thực tế."),
-    bullet("Xây dựng tính năng gợi ý sách dựa trên sở thích và lịch sử đọc của người dùng."),
-    bullet("Thêm chức năng thông báo để người dùng biết khi có sách mới hoặc tác giả đăng tải nội dung."),
-    bullet("Hỗ trợ đọc sách khi không có kết nối mạng và tự động đồng bộ dữ liệu khi có mạng trở lại."),
-    bullet("Mở rộng hỗ trợ thêm định dạng sách EPUB bên cạnh PDF và Markdown."),
-    bullet("Xây dựng quy trình kiểm thử tự động để đảm bảo chất lượng khi bổ sung tính năng mới."),
-    bullet("Phát triển thêm ứng dụng di động để người dùng có thể đọc sách trên điện thoại."),
+    para("Để nâng cấp hệ thống lên phiên bản production-ready, nhóm đề xuất các hướng phát triển:"),
+    bullet("Tích hợp cổng thanh toán thực tế (Stripe, VNPay) thay thế mock payment hiện tại."),
+    bullet("Mở rộng chế độ premium: hỗ trợ mua theo từng chương (CHAPTER_PREMIUM) bên cạnh mua cả sách."),
+    bullet("Thêm module đánh giá & nhận xét sách (rating 1-5 sao, review text)."),
+    bullet("Thêm module theo dõi tác giả (subscribe/follow) để Reader nhận cập nhật sách mới."),
+    bullet("Admin Dashboard nâng cao: thống kê doanh thu, lượt đọc, biểu đồ trực quan."),
+    bullet("AI Recommendation Engine: gợi ý sách dựa trên hành vi đọc, sở thích."),
+    bullet("Đọc offline với Service Worker, đồng bộ tiến độ khi có mạng."),
+    bullet("Hỗ trợ thêm định dạng EPUB."),
+    bullet("Triển khai CI/CD pipeline và bộ test tự động."),
+    bullet("Phát triển ứng dụng di động sử dụng cùng backend."),
     pageBreak(),
   ];
 }
@@ -827,6 +816,62 @@ function references() {
 }
 
 
+// ============== MỤC LỤC THỦ CÔNG ==============
+function manualTOC() {
+  const tocEntry = (text, level = 1) => {
+    const indent = level === 1 ? 0 : level === 2 ? 480 : 960;
+    const fontSize = level === 1 ? FONT_SIZE : 24;
+    const isBold = level === 1;
+    return new Paragraph({
+      spacing: { after: level === 1 ? 120 : 80, line: 300 },
+      indent: { left: indent },
+      children: [new TextRun({ text, font: FONT, size: fontSize, bold: isBold })],
+    });
+  };
+
+  return [
+    heading1("MỤC LỤC"),
+
+    tocEntry("BẢNG PHÂN CÔNG NHIỆM VỤ"),
+
+    tocEntry("I. MỞ ĐẦU"),
+    tocEntry("1.1. Lý do chọn đề tài", 2),
+    tocEntry("1.2. Mục tiêu đề tài", 2),
+    tocEntry("1.3. Phạm vi đề tài", 2),
+
+    tocEntry("II. PHÂN TÍCH THIẾT KẾ"),
+    tocEntry("2.1. Mô tả chức năng hệ thống", 2),
+    tocEntry("a) Phân tích và xác định Actor", 3),
+    tocEntry("b) Yêu cầu chức năng", 3),
+    tocEntry("c) Mô tả chi tiết từng tính năng", 3),
+    tocEntry("d) Biểu đồ Usecase tổng quát", 3),
+    tocEntry("2.2. Thiết kế cơ sở dữ liệu", 2),
+    tocEntry("2.3. Đặc tả Use Case", 2),
+    tocEntry("UC-01: Đăng ký tài khoản", 3),
+    tocEntry("UC-02: Đọc sách online", 3),
+    tocEntry("UC-03: Mua sách/chương premium", 3),
+
+    tocEntry("III. TRIỂN KHAI"),
+    tocEntry("3.1. Công nghệ sử dụng", 2),
+    tocEntry("3.2. Kiến trúc hệ thống", 2),
+    tocEntry("3.3. Cấu trúc thư mục", 2),
+    tocEntry("3.4. Code tiêu biểu", 2),
+
+    tocEntry("IV. KẾT QUẢ VÀ ĐÁNH GIÁ"),
+    tocEntry("4.1. Kết quả đạt được", 2),
+    tocEntry("4.2. Đánh giá", 2),
+    tocEntry("4.3. So sánh với yêu cầu ban đầu", 2),
+
+    tocEntry("V. KẾT LUẬN"),
+    tocEntry("5.1. Tổng kết", 2),
+    tocEntry("5.2. Bài học kinh nghiệm", 2),
+    tocEntry("5.3. Hướng phát triển", 2),
+
+    tocEntry("TÀI LIỆU THAM KHẢO"),
+  ];
+}
+
+
 // ============== MAIN: BUILD DOCUMENT ==============
 async function main() {
   const doc = new Document({
@@ -837,23 +882,6 @@ async function main() {
           paragraph: { spacing: { line: LINE_SPACING } },
         },
       },
-      paragraphStyles: [
-        {
-          id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true,
-          run: { size: 32, bold: true, font: FONT },
-          paragraph: { spacing: { before: 360, after: 200 }, outlineLevel: 0 },
-        },
-        {
-          id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true,
-          run: { size: 28, bold: true, font: FONT },
-          paragraph: { spacing: { before: 240, after: 160 }, outlineLevel: 1 },
-        },
-        {
-          id: "Heading3", name: "Heading 3", basedOn: "Normal", next: "Normal", quickFormat: true,
-          run: { size: FONT_SIZE, bold: true, font: FONT },
-          paragraph: { spacing: { before: 200, after: 120 }, outlineLevel: 2 },
-        },
-      ],
     },
     numbering: {
       config: [{
@@ -870,12 +898,7 @@ async function main() {
         children: [
           ...coverPage(),
           ...taskAssignmentPage(),
-          heading1("MỤC LỤC"),
-          new TableOfContents("Mục lục", {
-            hyperlink: true,
-            headingStyleRange: "1-3",
-          }),
-          para("(Nhấn Ctrl+A rồi F9 trong Word để cập nhật Mục lục)"),
+          ...manualTOC(),
           pageBreak(),
         ],
       },
